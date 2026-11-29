@@ -61,6 +61,9 @@ class SummaryActivity extends StatelessWidget {
             radius: AppRadii.summaryCard,
             shadow: true,
           ),
+          foregroundDecoration: AppDecorations.borderOverlay(
+            AppRadii.summaryCard,
+          ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
@@ -154,31 +157,37 @@ class _Button extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 6,
-                children: [
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: AppText.body(
-                        14,
-                        weight: FontWeight.w800,
-                        color: foreground,
+            // Centered: the minimum height would otherwise sit below the label.
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 6,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: AppText.body(
+                          14,
+                          weight: FontWeight.w800,
+                          color: foreground,
+                        ),
                       ),
                     ),
-                  ),
-                  if (dark)
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 16,
-                      color: foreground,
-                    ),
-                ],
+                    if (dark)
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 16,
+                        color: foreground,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -120,6 +120,9 @@ class _Segmented extends StatelessWidget {
       container: true,
       label: 'Elegí silabario',
       child: Container(
+        // The border is painted again on top so the selected fill cannot cover
+        // its rounded corners.
+        foregroundDecoration: AppDecorations.borderOverlay(AppRadii.box),
         decoration: BoxDecoration(
           border: AppDecorations.inkBorder,
           borderRadius: BorderRadius.circular(AppRadii.box),

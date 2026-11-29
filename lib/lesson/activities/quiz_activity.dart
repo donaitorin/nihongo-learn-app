@@ -168,17 +168,23 @@ class _OptionButton extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    option.title,
-                    style: AppText.body(16, weight: FontWeight.w800),
-                  ),
-                  Text(option.glyph, style: AppText.kana(22)),
-                ],
+            // Centered: the minimum height would otherwise sit below the row.
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      option.title,
+                      style: AppText.body(16, weight: FontWeight.w800),
+                    ),
+                    Text(option.glyph, style: AppText.kana(22)),
+                  ],
+                ),
               ),
             ),
           ),

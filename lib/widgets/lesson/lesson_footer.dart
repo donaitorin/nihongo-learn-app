@@ -118,12 +118,20 @@ class _ReplyChip extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                label,
-                textAlign: TextAlign.right,
-                style: AppText.body(14, weight: FontWeight.w800),
+            // Centered: a ConstrainedBox pins its child to the top, which left
+            // the extra height of the minimum all below the text.
+            child: Center(
+              widthFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.right,
+                  style: AppText.body(14, weight: FontWeight.w800),
+                ),
               ),
             ),
           ),

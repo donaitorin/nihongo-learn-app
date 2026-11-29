@@ -42,6 +42,14 @@ abstract final class AppDecorations {
     BoxShadow(color: AppColors.ink, offset: Offset(0, 3)),
   ];
 
+  /// The ink border alone, for `foregroundDecoration`. Children that fill or
+  /// overflow a clipped card (tinted buttons, giant glyphs) would otherwise
+  /// paint over the curved corners of a border drawn by [card].
+  static BoxDecoration borderOverlay(double radius) => BoxDecoration(
+    borderRadius: BorderRadius.circular(radius),
+    border: inkBorder,
+  );
+
   static BoxDecoration card({
     required Color color,
     required double radius,

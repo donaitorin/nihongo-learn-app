@@ -37,6 +37,7 @@ class InkCard extends StatelessWidget {
         radius: radius,
         shadow: shadow,
       ),
+      foregroundDecoration: AppDecorations.borderOverlay(radius),
       clipBehavior: Clip.antiAlias,
       child: Material(
         type: MaterialType.transparency,
