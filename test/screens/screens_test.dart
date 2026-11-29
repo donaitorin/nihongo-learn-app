@@ -14,7 +14,10 @@ import '../support/lesson_driver.dart';
 void main() {
   setUp(() => TestWidgetsFlutterBinding.ensureInitialized());
 
-  Widget app() => NihongoApp(contentLoader: testContentLoader);
+  Widget app() => NihongoApp(
+    contentLoader: testContentLoader,
+    audioService: FakeAudioService(),
+  );
 
   void disableAnimations(WidgetTester tester) {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -176,7 +179,11 @@ void main() {
 
     // A fresh app, so the scrolled menu does not get in the way.
     await tester.pumpWidget(
-      NihongoApp(key: UniqueKey(), contentLoader: testContentLoader),
+      NihongoApp(
+        key: UniqueKey(),
+        contentLoader: testContentLoader,
+        audioService: FakeAudioService(),
+      ),
     );
     await tester.tap(find.text('Entrar a Kana'));
     await tester.pumpAndSettle();

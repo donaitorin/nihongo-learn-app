@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nihongo_learn_app/lesson/activities/activity_registry.dart';
 import 'package:nihongo_learn_app/lesson/activities/activity_scope.dart';
+import 'package:nihongo_learn_app/lesson/activities/syllable_builder_activity.dart';
 import 'package:nihongo_learn_app/models/lesson.dart';
 import 'package:nihongo_learn_app/theme/app_colors.dart';
 import 'package:nihongo_learn_app/theme/app_theme.dart';
 
 import '../support/content.dart';
+import '../support/fake_audio_service.dart';
 
 void main() {
   final lesson = loadLessonSync();
@@ -17,7 +19,11 @@ void main() {
 
   var completions = 0;
 
-  Future<void> pumpActivity(WidgetTester tester, String activity) async {
+  Future<void> pumpActivity(
+    WidgetTester tester,
+    String activity, {
+    FakeAudioService? audio,
+  }) async {
     tester.view.physicalSize = const Size(390, 844) * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -37,6 +43,10 @@ void main() {
                 onComplete: () => completions++,
                 onOpenTarget: (_) {},
                 onRestart: () {},
+                onPlayKana: audio == null
+                    ? null
+                    : (kana) => audio.play(kana.audioPath),
+                onPlayAudio: audio?.play,
               ),
             ),
           ),
@@ -209,5 +219,89 @@ void main() {
     expect(find.text('Un carácter = una sílaba entera.'), findsOneWidget);
     expect(find.text('Ir a practicar'), findsOneWidget);
     expect(find.text('Repetir'), findsOneWidget);
+  });
+
+  group('audio', () {
+    testWidgets('a vowel plays on the first tap and again on the second', (
+      tester,
+    ) async {
+      final audio = FakeAudioService();
+      await pumpActivity(tester, 'vowels', audio: audio);
+
+      await tester.tap(find.bySemanticsLabel('あ, tocá para ver cómo suena'));
+      await tester.pumpAndSettle();
+      expect(audio.played, ['audio/kana/a.mp3']);
+
+      // Now revealed: the label changes, the tap must still play.
+      await tester.tap(find.text('あ'));
+      await tester.pumpAndSettle();
+      expect(audio.played, ['audio/kana/a.mp3', 'audio/kana/a.mp3']);
+      expect(completions, 0);
+    });
+
+    testWidgets('every formed syllable plays, repeats included', (
+      tester,
+    ) async {
+      final audio = FakeAudioService();
+      await pumpActivity(tester, 'syllable_builder', audio: audio);
+
+      Finder key(String t) => find.descendant(
+        of: find.byType(SyllableBuilderActivity),
+        matching: find.text(t),
+      );
+      await tester.tap(key('a'));
+      await tester.tap(key('a'));
+      await tester.pumpAndSettle();
+      expect(audio.played, ['audio/kana/ka.mp3', 'audio/kana/ka.mp3']);
+
+      await tester.tap(key('i'));
+      await tester.pumpAndSettle();
+      expect(audio.played.last, 'audio/kana/ki.mp3');
+    });
+
+    testWidgets('word cards play on reveal and on every later tap', (
+      tester,
+    ) async {
+      final audio = FakeAudioService();
+      await pumpActivity(tester, 'word_reveal', audio: audio);
+      expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+
+      await tester.tap(find.text('ねこ'));
+      await tester.pumpAndSettle();
+      expect(audio.played, ['audio/words/neko.mp3']);
+      expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+
+      await tester.tap(find.text('ねこ'));
+      await tester.pumpAndSettle();
+      expect(audio.played, ['audio/words/neko.mp3', 'audio/words/neko.mp3']);
+      expect(completions, 0);
+    });
+
+    testWidgets('tappable tiles and cards carry the listen hint', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpActivity(tester, 'word_reveal', audio: FakeAudioService());
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('ねこ, tocá para ver'),
+      );
+      expect(node.hint, 'Tocá para escuchar');
+      handle.dispose();
+    });
+
+    testWidgets('the speaker icon is excluded from semantics', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpActivity(tester, 'word_reveal', audio: FakeAudioService());
+      await tester.tap(find.text('ねこ'));
+      await tester.pumpAndSettle();
+      expect(
+        find.ancestor(
+          of: find.byIcon(Icons.volume_up_rounded),
+          matching: find.byType(ExcludeSemantics),
+        ),
+        findsWidgets,
+      );
+      handle.dispose();
+    });
   });
 }
