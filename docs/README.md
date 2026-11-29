@@ -3,11 +3,14 @@
 Newest first.
 
 ## Worklog
+- [2026-11-29 Kana route and Lesson 1](worklog/2026-11-29-kana-route-lesson-1.md)
 - [2026-11-24 First version: Home, Kana menu, Hiragana and Katakana tables](worklog/2026-11-24-first-version.md)
 
 ## Decisions
+- [0003 Data-driven route and lesson engine](decisions/0003-data-driven-route-and-lesson-engine.md)
 - [0002 Navigation and state management](decisions/0002-navigation-and-state.md)
 - [0001 Audio library and audio file naming](decisions/0001-audio-library-and-naming.md)
 
 ## Design
+- [Chat lesson pattern](design/chat-lesson.md)
 - [Theme tokens](design/theme.md)

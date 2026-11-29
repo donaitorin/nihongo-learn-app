@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lección 1: ¿Qué son los kana?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Klee+One:wght@600&amp;family=M+PLUS+Rounded+1c:wght@400;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1B1537}a:hover{color:#4C3FB0}
+@keyframes l1-pop{0%{opacity:0;transform:translateY(10px) scale(.92)}70%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes l1-dot{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+@keyframes l1-k{0%{transform:translateX(0);opacity:1}100%{transform:translateX(30px);opacity:0}}
+@keyframes l1-a{0%{transform:translateX(0);opacity:1}100%{transform:translateX(-30px);opacity:0}}
+@keyframes l1-kana{0%,40%{transform:scale(.2) rotate(-16deg);opacity:0}75%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes l1-flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+@keyframes l1-bump{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:none}}
+@keyframes l1-pulse{0%,100%{box-shadow:0 3px 0 #1B1537}50%{box-shadow:0 3px 0 #1B1537,0 0 0 5px rgba(76,63,176,.25)}}
+.l1-pop{animation:l1-pop .45s cubic-bezier(.2,.9,.3,1.2) both}
+.l1-dot{animation:l1-dot 1s infinite ease-in-out}
+.l1-k{animation:l1-k .6s ease-in both}
+.l1-a{animation:l1-a .6s ease-in both}
+.l1-kana{animation:l1-kana 1.1s ease-out both}
+.l1-flip{animation:l1-flip .45s ease-out both}
+.l1-bump{animation:l1-bump .4s cubic-bezier(.2,.9,.3,1.3) both}
+.l1-pulse{animation:l1-pulse 1.6s infinite ease-in-out}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F0FF; font-family: 'M PLUS Rounded 1c', sans-serif; color: #1B1537; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 12px 18px; border-bottom: 2px solid #1B1537">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="KanaInicio.dc.html" aria-label="Salir de la lección" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #1B1537">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </a>
+      <div aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FF7A59; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center; font-family: 'Dela Gothic One', sans-serif; font-size: 20px">友</div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+        <span style="font-weight: 800; font-size: 15px">Tomo</span>
+        <span style="font-size: 12px; font-weight: 700; color: #4C3FB0">Lección 1 · ¿Qué son los kana?</span>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px" aria-label="Progreso: parte {{partNum}} de 7">
+      <sc-for list="{{segments}}" as="s" hint-placeholder-count="7">
+        <div style="height: 8px; border-radius: 4px; border: 2px solid #1B1537; background: {{s.bg}}; transition: background .4s"></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div ref="{{chatRef}}" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 14px 18px">
+    <sc-for list="{{visible}}" as="m" hint-placeholder-count="3">
+
+      <sc-if value="{{m.isTomo}}" hint-placeholder-val="{{ true }}">
+        <div class="l1-pop" style="display: flex; align-items: flex-end; gap: 8px; max-width: 90%; transform-origin: bottom left">
+          <sc-if value="{{m.showAvatar}}" hint-placeholder-val="{{ true }}">
+            <div aria-hidden="true" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; background: #FF7A59; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center; font-family: 'Dela Gothic One', sans-serif; font-size: 14px">友</div>
+          </sc-if>
+          <sc-if value="{{m.noAvatar}}" hint-placeholder-val="{{ false }}">
+            <div style="width: 30px; flex-shrink: 0"></div>
+          </sc-if>
+          <p style="margin: 0; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 18px 18px 18px 6px; padding: 10px 13px; font-size: 14px; font-weight: 700; line-height: 1.45">{{m.text}}</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{m.isYo}}" hint-placeholder-val="{{ false }}">
+        <p class="l1-pop" style="margin: 0; align-self: flex-end; max-width: 80%; background: #4C3FB0; color: #FFFFFF; border: 2px solid #1B1537; border-radius: 18px 18px 6px 18px; padding: 10px 13px; font-size: 14px; font-weight: 700; line-height: 1.45; transform-origin: bottom right">{{m.text}}</p>
+      </sc-if>
+
+      <sc-if value="{{m.isMerge}}" hint-placeholder-val="{{ false }}">
+        <div class="l1-pop" style="margin-left: 38px; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 20px; box-shadow: 0 4px 0 #1B1537; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <div style="background: #F3F0FF; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px">
+              <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">ESPAÑOL</span>
+              <div style="display: flex; gap: 5px; height: 54px; align-items: center">
+                <div style="width: 40px; height: 50px; border-radius: 12px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">k</div>
+                <div style="width: 40px; height: 50px; border-radius: 12px; border: 2px solid #1B1537; background: #FFC53D; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">a</div>
+              </div>
+              <span style="font-size: 12px; font-weight: 700">2 letras</span>
+            </div>
+            <div style="background: #F3F0FF; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px">
+              <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">JAPONÉS</span>
+              <div style="position: relative; width: 86px; height: 54px">
+                <sc-if value="{{notMerged}}" hint-placeholder-val="{{ true }}">
+                  <div style="position: absolute; left: 0; top: 2px; width: 40px; height: 50px; box-sizing: border-box; border-radius: 12px; border: 2px dashed #1B1537; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #5B5478">?</div>
+                  <div style="position: absolute; right: 0; top: 2px; width: 40px; height: 50px; box-sizing: border-box; border-radius: 12px; border: 2px dashed #1B1537; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #5B5478">?</div>
+                </sc-if>
+                <sc-if value="{{merged}}" hint-placeholder-val="{{ false }}">
+                  <div class="l1-k" style="position: absolute; left: 0; top: 2px; width: 40px; height: 50px; box-sizing: border-box; border-radius: 12px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">k</div>
+                  <div class="l1-a" style="position: absolute; right: 0; top: 2px; width: 40px; height: 50px; box-sizing: border-box; border-radius: 12px; border: 2px solid #1B1537; background: #FFC53D; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">a</div>
+                  <div class="l1-kana" style="position: absolute; left: 15px; top: 0; width: 56px; height: 54px; box-sizing: border-box; border-radius: 14px; border: 2px solid #1B1537; background: #FF8FB8; display: flex; align-items: center; justify-content: center; font-family: 'Klee One', serif; font-weight: 600; font-size: 34px">か</div>
+                </sc-if>
+              </div>
+              <span style="font-size: 12px; font-weight: 700">{{jpCount}}</span>
+            </div>
+          </div>
+          <sc-if value="{{notMerged}}" hint-placeholder-val="{{ true }}">
+            <button class="l1-pulse" onClick="{{merge}}" style="height: 46px; border-radius: 14px; border: 2px solid #1B1537; background: #1B1537; color: #FFFFFF; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Tocá para juntar k + a</button>
+          </sc-if>
+          <sc-if value="{{merged}}" hint-placeholder-val="{{ false }}">
+            <p class="l1-pop" style="margin: 0; text-align: center; font-size: 12px; font-weight: 800; color: #4C3FB0; animation-delay: .7s">ka = か · una sílaba, un solo carácter</p>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{m.isVowels}}" hint-placeholder-val="{{ false }}">
+        <div class="l1-pop" style="margin-left: 38px; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 20px; box-shadow: 0 4px 0 #1B1537; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">LAS 5 VOCALES</span>
+            <span style="font-size: 12px; font-weight: 800">{{vowelCount}}/5</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{vowels}}" as="v" hint-placeholder-count="5">
+              <button onClick="{{v.tap}}" aria-label="{{v.aria}}" style="height: 72px; border-radius: 14px; border: 2px solid #1B1537; background: {{v.bg}}; color: #1B1537; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: 'M PLUS Rounded 1c', sans-serif">
+                <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 30px; line-height: 1">{{v.k}}</span>
+                <sc-if value="{{v.seen}}" hint-placeholder-val="{{ false }}">
+                  <span class="l1-bump" style="font-size: 14px; font-weight: 800; line-height: 1.1">{{v.r}}</span>
+                </sc-if>
+                <sc-if value="{{v.unseen}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 12px; font-weight: 800; line-height: 1.1; color: #5B5478">?</span>
+                </sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <span style="text-align: center; font-size: 12px; font-weight: 800; color: #4C3FB0">Tocá cada una para ver cómo suena</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{m.isCombo}}" hint-placeholder-val="{{ false }}">
+        <div class="l1-pop" style="margin-left: 38px; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 20px; box-shadow: 0 4px 0 #1B1537; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">1 · ELEGÍ UNA CONSONANTE</span>
+          <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+            <sc-for list="{{consonants}}" as="c" hint-placeholder-count="6">
+              <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="height: 44px; border-radius: 12px; border: 2px solid #1B1537; background: {{c.bg}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 18px; padding: 0; cursor: pointer">{{c.label}}</button>
+            </sc-for>
+          </div>
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">2 · SUMALE UNA VOCAL</span>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+            <sc-for list="{{comboVowels}}" as="cv" hint-placeholder-count="5">
+              <button onClick="{{cv.pick}}" style="height: 44px; border-radius: 12px; border: 2px solid #1B1537; background: #FFC53D; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 18px; padding: 0; cursor: pointer">{{cv.label}}</button>
+            </sc-for>
+          </div>
+          <div style="background: #F3F0FF; border-radius: 14px; min-height: 92px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px">
+            <sc-if value="{{hasResult}}" hint-placeholder-val="{{ false }}">
+              <span style="font-weight: 800; font-size: 18px">{{resultFormula}}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B1537" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              <sc-for list="{{resultKeyed}}" as="rk" hint-placeholder-count="1">
+                <div class="l1-bump" style="width: 72px; height: 76px; border-radius: 16px; border: 2px solid #1B1537; background: #FF8FB8; display: flex; flex-direction: column; align-items: center; justify-content: center">
+                  <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 38px; line-height: 1">{{rk.kana}}</span>
+                  <span style="font-size: 13px; font-weight: 800">{{rk.romaji}}</span>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{noResult}}" hint-placeholder-val="{{ true }}">
+              <span style="font-size: 13px; font-weight: 700; color: #5B5478">Acá aparece tu sílaba</span>
+            </sc-if>
+          </div>
+          <sc-if value="{{irregular}}" hint-placeholder-val="{{ false }}">
+            <span class="l1-pop" style="background: #1B1537; color: #FFFFFF; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; line-height: 1.35">{{irregularText}}</span>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+            <span style="font-size: 12px; font-weight: 800">Armaste {{builtCount}}/3:</span>
+            <sc-for list="{{builtList}}" as="b" hint-placeholder-count="2">
+              <span class="l1-bump" style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 800"><span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 14px">{{b.kana}}</span> {{b.romaji}}</span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{m.isToggle}}" hint-placeholder-val="{{ false }}">
+        <div class="l1-pop" style="margin-left: 38px; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 20px; box-shadow: 0 4px 0 #1B1537; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div role="group" aria-label="Elegí silabario" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #1B1537; border-radius: 14px; overflow: hidden">
+            <button onClick="{{setH}}" aria-pressed="{{isH}}" style="height: 44px; border: 0; background: {{hBg}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">ひらがな Hiragana</button>
+            <button onClick="{{setK}}" aria-pressed="{{isK}}" style="height: 44px; border: 0; border-left: 2px solid #1B1537; background: {{kBg}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">カタカナ Katakana</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; perspective: 500px">
+            <sc-if value="{{isH}}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{rowH}}" as="v" hint-placeholder-count="5">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 3px">
+                  <div class="l1-flip" style="width: 100%; height: 50px; border-radius: 12px; border: 2px solid #1B1537; background: #FF8FB8; display: flex; align-items: center; justify-content: center; font-family: 'Klee One', serif; font-weight: 600; font-size: 28px; animation-delay: {{v.delay}}">{{v.k}}</div>
+                  <span style="font-size: 13px; font-weight: 800">{{v.r}}</span>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{isK}}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{rowK}}" as="v" hint-placeholder-count="5">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 3px">
+                  <div class="l1-flip" style="width: 100%; height: 50px; border-radius: 12px; border: 2px solid #1B1537; background: #7CC8FF; display: flex; align-items: center; justify-content: center; font-family: 'Klee One', serif; font-weight: 600; font-size: 28px; animation-delay: {{v.delay}}">{{v.k}}</div>
+                  <span style="font-size: 13px; font-weight: 800">{{v.r}}</span>
+                </div>
+              </sc-for>
+            </sc-if>
+          </div>
+          <span style="text-align: center; font-size: 12px; font-weight: 800; color: #4C3FB0">{{toggleCaption}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{m.isWords}}" hint-placeholder-val="{{ false }}">
+        <div class="l1-pop" style="margin-left: 38px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; perspective: 600px">
+          <sc-for list="{{words}}" as="w" hint-placeholder-count="4">
+            <button onClick="{{w.reveal}}" aria-label="{{w.aria}}" style="min-height: 104px; border-radius: 18px; border: 2px solid #1B1537; background: {{w.bg}}; box-shadow: 0 3px 0 #1B1537; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+              <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 26px; line-height: 1.1">{{w.jp}}</span>
+              <sc-if value="{{w.open}}" hint-placeholder-val="{{ false }}">
+                <span class="l1-flip" style="display: flex; flex-direction: column; align-items: center; gap: 3px">
+                  <span style="font-size: 12px; font-weight: 800">{{w.romaji}} · {{w.es}}</span>
+                  <span style="background: #1B1537; color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px">{{w.kind}}</span>
+                  <span style="font-size: 11px; font-weight: 700">{{w.why}}</span>
+                </span>
+              </sc-if>
+              <sc-if value="{{w.closed}}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 12px; font-weight: 800; color: #5B5478">Tocá</span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{m.isQuiz}}" hint-placeholder-val="{{ false }}">
+        <div class="l1-pop" style="margin-left: 38px; background: #FF7A59; border: 2px solid #1B1537; border-radius: 20px; box-shadow: 0 4px 0 #1B1537; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em">PROBÁ LO QUE APRENDISTE</span>
+          <span style="font-family: 'Dela Gothic One', sans-serif; font-size: 19px; line-height: 1.2">¿Con qué silabario escribirías «Montevideo»?</span>
+          <sc-for list="{{options}}" as="o" hint-placeholder-count="2">
+            <button onClick="{{o.pick}}" style="min-height: 50px; border-radius: 14px; border: 2px solid #1B1537; background: {{o.bg}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; cursor: pointer">
+              <span>{{o.label}}</span>
+              <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 22px">{{o.glyph}}</span>
+            </button>
+          </sc-for>
+          <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+            <div class="l1-pop" style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-weight: 800; font-size: 15px">{{feedbackTitle}}</span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.4">Es un nombre extranjero, así que va en katakana:</span>
+              <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 30px; line-height: 1.15">モンテビデオ</span>
+              <span style="font-size: 12px; font-weight: 800">mo · n · te · bi · de · o</span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{m.isEnd}}" hint-placeholder-val="{{ false }}">
+        <div class="l1-pop" style="background: #3DD6B0; border: 2px solid #1B1537; border-radius: 22px; box-shadow: 0 5px 0 #1B1537; padding: 16px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; margin-top: 6px">
+          <div aria-hidden="true" style="position: absolute; right: -8px; top: -22px; font-family: 'Dela Gothic One', sans-serif; font-size: 116px; line-height: 1; color: #FFFFFF; opacity: 0.4">済</div>
+          <span style="position: relative; font-size: 11px; font-weight: 800; letter-spacing: 0.06em">LECCIÓN 1 COMPLETADA</span>
+          <span style="position: relative; font-family: 'Dela Gothic One', sans-serif; font-size: 22px; line-height: 1.15">Lo que aprendiste</span>
+          <div style="position: relative; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; line-height: 1.35">
+            <span style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 12px; padding: 7px 10px">Un carácter = una sílaba entera.</span>
+            <span style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 12px; padding: 7px 10px">Vocales en orden japonés: a, i, u, e, o.</span>
+            <span style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 12px; padding: 7px 10px">Consonante + vocal: か, さ, な, ま…</span>
+            <span style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 12px; padding: 7px 10px">Hiragana y katakana: 46 cada uno, mismos sonidos.</span>
+          </div>
+          <span style="position: relative; font-size: 12px; font-weight: 800">Siguiente en tu ruta: Práctica de kana</span>
+          <div style="position: relative; display: flex; gap: 8px">
+            <a href="Kana.dc.html" style="flex: 1; text-decoration: none; height: 48px; border-radius: 14px; background: #1B1537; color: #FFFFFF; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px">
+              Ir a practicar
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </a>
+            <button onClick="{{restart}}" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #1B1537; background: #FFFFFF; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Repetir</button>
+          </div>
+        </div>
+      </sc-if>
+
+    </sc-for>
+
+    <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+      <div class="l1-pop" style="display: flex; align-items: flex-end; gap: 8px" aria-label="Tomo está escribiendo">
+        <div aria-hidden="true" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; background: #FF7A59; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center; font-family: 'Dela Gothic One', sans-serif; font-size: 14px">友</div>
+        <div style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 18px 18px 18px 6px; padding: 12px 14px; display: flex; gap: 5px">
+          <span class="l1-dot" style="width: 7px; height: 7px; border-radius: 4px; background: #1B1537"></span>
+          <span class="l1-dot" style="width: 7px; height: 7px; border-radius: 4px; background: #1B1537; animation-delay: .15s"></span>
+          <span class="l1-dot" style="width: 7px; height: 7px; border-radius: 4px; background: #1B1537; animation-delay: .3s"></span>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="flex-shrink: 0; min-height: 84px; box-sizing: border-box; padding: 12px 18px 22px 18px; background: #FFFFFF; border-top: 2px solid #1B1537; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px">
+    <sc-if value="{{showChip}}" hint-placeholder-val="{{ true }}">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">TOCÁ PARA RESPONDER</span>
+      <button class="l1-pop" onClick="{{reply}}" style="min-height: 44px; padding: 8px 16px; border-radius: 22px; border: 2px solid #1B1537; background: #FFC53D; box-shadow: 0 3px 0 #1B1537; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer; text-align: right">{{chip}}</button>
+    </sc-if>
+    <sc-if value="{{showHint}}" hint-placeholder-val="{{ false }}">
+      <span style="align-self: center; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #4C3FB0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+        {{hint}}
+      </span>
+    </sc-if>
+    <sc-if value="{{showTyping}}" hint-placeholder-val="{{ false }}">
+      <span style="align-self: center; font-size: 12px; font-weight: 700; color: #5B5478">Tomo está escribiendo…</span>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial();
+    this.T = (text) => ({ t: 'text', text });
+    this.beats = [
+      { chip: '¿Y en japonés no es igual?', msgs: [
+        this.T('¡Hola! Soy Tomo. Antes de ver las tablas, te cuento cómo funciona la escritura japonesa.'),
+        this.T('En español usamos un abecedario: cada letra es un sonido suelto. Para escribir «ka» juntás dos letras: k + a.')
+      ]},
+      { gate: 'merge', hint: 'Juntá k + a en la tarjeta', chip: '¿Y cómo se arman esas sílabas?', msgs: [
+        this.T('No. El japonés no tiene abecedario: usa silabarios. Cada carácter es una sílaba entera. Probalo:'),
+        { t: 'merge' }
+      ], after: [
+        this.T('¡Eso! En japonés «ka» no son dos letras: es un solo carácter, か.')
+      ]},
+      { gate: 'vowels', hint: 'Tocá las 5 vocales', chip: '¿Y las consonantes?', msgs: [
+        this.T('Todo arranca por 5 sonidos que ya conocés: nuestras vocales. Y suenan casi igual que en español.'),
+        { t: 'vowels' }
+      ], after: [
+        this.T('Fijate el orden: en japonés no es a, e, i, o, u, sino a, i, u, e, o. Así las vas a ver en las tablas.')
+      ]},
+      { gate: 'combo', hint: 'Armá 3 sílabas', chip: '¿Hay un solo silabario?', msgs: [
+        this.T('Esas vocales se combinan con algunas de nuestras consonantes: k, s, t, n, h, m y unas pocas más. Elegí una consonante y sumale una vocal:'),
+        { t: 'combo' }
+      ], after: [
+        this.T('Así se forman casi todos los kana. Ojo con shi, chi, tsu y fu: suenan un poco distinto de lo que esperarías.'),
+        this.T('Las 5 vocales van solas, y ん (n) es la única consonante que va sola.')
+      ]},
+      { gate: 'toggle', hint: 'Cambiá de silabario', chip: '¿Y cuándo uso cada uno?', msgs: [
+        this.T('¡Hay dos! Hiragana y katakana. A los dos juntos les decimos kana. Cambiá de uno a otro y fijate qué pasa:'),
+        { t: 'toggle' }
+      ], after: [
+        this.T('Cada uno tiene 46 caracteres básicos y los dos comparten todos los sonidos. Cambia la forma, no el sonido.'),
+        this.T('O sea: los sonidos los aprendés una sola vez.')
+      ]},
+      { gate: 'words', hint: 'Tocá las 4 palabras', chip: '¡Probame!', msgs: [
+        this.T('Hiragana es para palabras japonesas y partículas. Katakana, para palabras extranjeras, nombres y onomatopeyas. Tocá cada palabra:'),
+        { t: 'words' }
+      ], after: [
+        this.T('Más adelante vas a conocer los kanji, el tercer sistema. Pero todo arranca por acá.')
+      ]},
+      { gate: 'quiz', hint: 'Elegí una respuesta', chip: null, msgs: [
+        this.T('Última pregunta:'),
+        { t: 'quiz' }
+      ], after: [
+        this.T('¡Terminaste la lección! Ya sabés qué son los kana y cómo se arman sus sonidos.'),
+        { t: 'end' }
+      ]}
+    ];
+    this.kana = {
+      '': { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' },
+      k: { a: 'か', i: 'き', u: 'く', e: 'け', o: 'こ' },
+      s: { a: 'さ', i: 'し', u: 'す', e: 'せ', o: 'そ' },
+      t: { a: 'た', i: 'ち', u: 'つ', e: 'て', o: 'と' },
+      n: { a: 'な', i: 'に', u: 'ぬ', e: 'ね', o: 'の' },
+      h: { a: 'は', i: 'ひ', u: 'ふ', e: 'へ', o: 'ほ' },
+      m: { a: 'ま', i: 'み', u: 'む', e: 'め', o: 'も' }
+    };
+    this.irregular = { si: 'shi', ti: 'chi', tu: 'tsu', hu: 'fu' };
+    this.wordList = [
+      { id: 'neko', jp: 'ねこ', romaji: 'neko', es: 'gato', kind: 'Hiragana', why: 'Palabra japonesa', bg: '#FF8FB8' },
+      { id: 'terebi', jp: 'テレビ', romaji: 'terebi', es: 'tele', kind: 'Katakana', why: 'Viene del inglés', bg: '#7CC8FF' },
+      { id: 'arigato', jp: 'ありがとう', romaji: 'arigatō', es: 'gracias', kind: 'Hiragana', why: 'Palabra japonesa', bg: '#FF8FB8' },
+      { id: 'piza', jp: 'ピザ', romaji: 'piza', es: 'pizza', kind: 'Katakana', why: 'Palabra extranjera', bg: '#7CC8FF' }
+    ];
+  }
+  initial() {
+    return { beat: 0, shown: 0, merged: false, seen: [], cons: 'k', vowel: null, built: [], tick: 0, mode: 'h', toggled: false, open: [], picked: null };
+  }
+  componentDidMount() { this.tick(); }
+  componentWillUnmount() { clearTimeout(this.timer); (this.scrollTimers || []).forEach(clearTimeout); }
+  componentDidUpdate(prevProps, prevState) {
+    if (this.state.shown === prevState.shown && this.state.picked === prevState.picked) return;
+    (this.scrollTimers || []).forEach(clearTimeout);
+    this.scrollTimers = [30, 500, 1500].map((ms) => setTimeout(() => {
+      if (this.chatEl) this.chatEl.scrollTo({ top: this.chatEl.scrollHeight, behavior: 'smooth' });
+    }, ms));
+  }
+  gateDone(b) {
+    const s = this.state;
+    switch (this.beats[b].gate) {
+      case 'merge': return s.merged;
+      case 'vowels': return s.seen.length === 5;
+      case 'combo': return s.built.length >= 3;
+      case 'toggle': return s.toggled;
+      case 'words': return s.open.length === this.wordList.length;
+      case 'quiz': return s.picked !== null;
+      default: return true;
+    }
+  }
+  messages() {
+    const out = [];
+    for (let b = 0; b <= this.state.beat; b++) {
+      const beat = this.beats[b];
+      if (b > 0) out.push({ who: 'yo', t: 'text', text: this.beats[b - 1].chip });
+      beat.msgs.forEach((m) => out.push({ who: 'tomo', ...m }));
+      if (beat.after && (b < this.state.beat || this.gateDone(b))) beat.after.forEach((m) => out.push({ who: 'tomo', ...m }));
+    }
+    return out;
+  }
+  tick() {
+    clearTimeout(this.timer);
+    const all = this.messages();
+    if (this.state.shown >= all.length) return;
+    const next = all[this.state.shown];
+    const delay = next.who === 'yo' ? 120 : (next.t === 'text' ? 1000 : 650);
+    this.timer = setTimeout(() => this.setState({ shown: this.state.shown + 1 }, () => this.tick()), delay);
+  }
+  act(patch) { this.setState(patch, () => this.tick()); }
+  renderVals() {
+    const s = this.state;
+    const all = this.messages();
+    const visible = all.slice(0, s.shown).map((m, i, arr) => {
+      const prev = arr[i - 1];
+      const isTomoText = m.who === 'tomo' && m.t === 'text';
+      const showAvatar = isTomoText && !(prev && prev.who === 'tomo' && prev.t === 'text');
+      return {
+        text: m.text, isTomo: isTomoText, isYo: m.who === 'yo',
+        showAvatar, noAvatar: isTomoText && !showAvatar,
+        isMerge: m.t === 'merge', isVowels: m.t === 'vowels', isCombo: m.t === 'combo', isToggle: m.t === 'toggle',
+        isWords: m.t === 'words', isQuiz: m.t === 'quiz', isEnd: m.t === 'end'
+      };
+    });
+    const done = s.shown >= all.length;
+    const beat = this.beats[s.beat];
+    const gateOk = this.gateDone(s.beat);
+    const vowelIds = ['a', 'i', 'u', 'e', 'o'];
+    const romaji = (c, v) => this.irregular[c + v] || (c + v);
+    const resultKana = s.vowel ? this.kana[s.cons][s.vowel] : '';
+    const resultRomaji = s.vowel ? romaji(s.cons, s.vowel) : '';
+    const isIrr = !!(s.vowel && this.irregular[s.cons + s.vowel]);
+    const setMode = (m) => () => this.act({ mode: m, toggled: s.toggled || m !== s.mode });
+    return {
+      partNum: s.beat + 1,
+      segments: this.beats.map((_, i) => ({ bg: i < s.beat || (i === s.beat && done && gateOk) ? '#FF7A59' : (i === s.beat ? '#FFC53D' : '#FFFFFF') })),
+      chatRef: (el) => { this.chatEl = el; },
+      visible,
+      typing: !done && all[s.shown].who === 'tomo',
+      showTyping: !done,
+      showHint: done && !gateOk,
+      hint: beat.hint || '',
+      showChip: done && gateOk && !!beat.chip,
+      chip: beat.chip,
+      reply: () => this.act({ beat: Math.min(s.beat + 1, this.beats.length - 1) }),
+      restart: () => this.setState(this.initial(), () => this.tick()),
+
+      merged: s.merged, notMerged: !s.merged,
+      jpCount: s.merged ? '1 carácter' : '¿Cuántos?',
+      merge: () => this.act({ merged: true }),
+
+      vowelCount: s.seen.length,
+      vowels: vowelIds.map((v) => {
+        const seen = s.seen.indexOf(v) !== -1;
+        return {
+          k: this.kana[''][v], r: v, seen, unseen: !seen,
+          bg: seen ? '#FFC53D' : '#FFFFFF',
+          aria: seen ? (this.kana[''][v] + ', ' + v) : (this.kana[''][v] + ', tocá para ver cómo suena'),
+          tap: () => { if (!seen) this.act({ seen: s.seen.concat(v) }); }
+        };
+      }),
+
+      consonants: ['k', 's', 't', 'n', 'h', 'm'].map((c) => ({
+        label: c, on: s.cons === c,
+        bg: s.cons === c ? '#A9B4FF' : '#FFFFFF',
+        pick: () => this.setState({ cons: c, vowel: null })
+      })),
+      comboVowels: vowelIds.map((v) => ({
+        label: v,
+        pick: () => {
+          const id = s.cons + v;
+          const built = s.built.some((b) => b.id === id) ? s.built : s.built.concat({ id, kana: this.kana[s.cons][v], romaji: romaji(s.cons, v) });
+          this.act({ vowel: v, built, tick: s.tick + 1 });
+        }
+      })),
+      hasResult: !!s.vowel, noResult: !s.vowel,
+      resultFormula: s.cons + ' + ' + (s.vowel || ''),
+      resultKeyed: s.vowel ? [{ kana: resultKana, romaji: resultRomaji, key: s.tick }] : [],
+      irregular: isIrr,
+      irregularText: '¡Ojo! No se dice «' + s.cons + s.vowel + '», se dice «' + resultRomaji + '».',
+      builtCount: Math.min(s.built.length, 3),
+      builtList: s.built,
+
+      isH: s.mode === 'h', isK: s.mode === 'k',
+      hBg: s.mode === 'h' ? '#FF8FB8' : '#FFFFFF',
+      kBg: s.mode === 'k' ? '#7CC8FF' : '#FFFFFF',
+      setH: setMode('h'), setK: setMode('k'),
+      rowH: ['か', 'き', 'く', 'け', 'こ'].map((k, i) => ({ k, r: 'k' + vowelIds[i], delay: (i * 0.06) + 's' })),
+      rowK: ['カ', 'キ', 'ク', 'ケ', 'コ'].map((k, i) => ({ k, r: 'k' + vowelIds[i], delay: (i * 0.06) + 's' })),
+      toggleCaption: s.toggled ? 'Mismos sonidos, distinta forma' : 'Tocá Katakana',
+
+      words: this.wordList.map((w) => {
+        const isOpen = s.open.indexOf(w.id) !== -1;
+        return {
+          ...w, open: isOpen, closed: !isOpen,
+          bg: isOpen ? w.bg : '#FFFFFF',
+          aria: isOpen ? (w.jp + ', ' + w.romaji + ', ' + w.es + ', ' + w.kind) : (w.jp + ', tocá para ver'),
+          reveal: () => { if (!isOpen) this.act({ open: s.open.concat(w.id) }); }
+        };
+      }),
+
+      options: [{ id: 'h', label: 'Hiragana', glyph: 'あ' }, { id: 'k', label: 'Katakana', glyph: 'ア' }].map((o) => ({
+        ...o,
+        bg: s.picked === null ? '#FFFFFF' : (o.id === 'k' ? '#3DD6B0' : (s.picked === 'h' ? '#B9B0E6' : '#FFFFFF')),
+        pick: () => { if (s.picked === null) this.act({ picked: o.id }); }
+      })),
+      answered: s.picked !== null,
+      feedbackTitle: s.picked === 'k' ? '¡Bien! Katakana.' : 'Casi: va en katakana.'
+    };
+  }
+}
+</script>
+</body>
+</html>

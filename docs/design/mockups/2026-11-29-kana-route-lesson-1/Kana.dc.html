@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Menú Kana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=M+PLUS+Rounded+1c:wght@400;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1B1537}a:hover{color:#4C3FB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F0FF; font-family: 'M PLUS Rounded 1c', sans-serif; color: #1B1537; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 18px 18px 18px 18px; min-height: 0; overflow-y: auto">
+
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="KanaInicio.dc.html" aria-label="Volver a Kana" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #1B1537">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      </a>
+      <span style="background: #FF7A59; border: 2px solid #1B1537; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.06em">PASO 0</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 40px; line-height: 1">Kana</h1>
+      <p style="margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: #4C3FB0">Elegí qué silabario querés practicar</p>
+    </div>
+
+    <a href="Hiragana.dc.html" style="text-decoration: none; color: #1B1537; background: #FF8FB8; border: 2px solid #1B1537; border-radius: 26px; box-shadow: 0 5px 0 #1B1537; padding: 18px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; min-height: 230px; box-sizing: border-box">
+      <div aria-hidden="true" style="position: absolute; right: -10px; bottom: -34px; font-family: 'Dela Gothic One', sans-serif; font-size: 190px; line-height: 1; color: #FFFFFF; opacity: 0.4">あ</div>
+      <div style="width: 64px; height: 64px; border-radius: 18px; background: #FFFFFF; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center; font-family: 'Dela Gothic One', sans-serif; font-size: 34px; position: relative">あ</div>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 800">ひらがな</span>
+        <h2 style="margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 30px; line-height: 1.05">Hiragana</h2>
+        <p style="margin: 4px 0 0 0; font-size: 13px; font-weight: 700; line-height: 1.35; max-width: 190px">Para palabras japonesas y partículas. Empezá por acá.</p>
+      </div>
+      <span style="position: relative; margin-top: auto; align-self: flex-start; background: #1B1537; color: #FFFFFF; font-size: 14px; font-weight: 800; height: 44px; padding: 0 16px; border-radius: 14px; display: flex; align-items: center; gap: 8px">
+        Ver tabla
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </span>
+    </a>
+
+    <a href="Katakana.dc.html" style="text-decoration: none; color: #1B1537; background: #7CC8FF; border: 2px solid #1B1537; border-radius: 26px; box-shadow: 0 5px 0 #1B1537; padding: 18px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; min-height: 230px; box-sizing: border-box">
+      <div aria-hidden="true" style="position: absolute; right: -4px; bottom: -30px; font-family: 'Dela Gothic One', sans-serif; font-size: 190px; line-height: 1; color: #FFFFFF; opacity: 0.4">ア</div>
+      <div style="width: 64px; height: 64px; border-radius: 18px; background: #FFFFFF; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center; font-family: 'Dela Gothic One', sans-serif; font-size: 34px; position: relative">ア</div>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 800">カタカナ</span>
+        <h2 style="margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 30px; line-height: 1.05">Katakana</h2>
+        <p style="margin: 4px 0 0 0; font-size: 13px; font-weight: 700; line-height: 1.35; max-width: 190px">Para palabras extranjeras, nombres y onomatopeyas.</p>
+      </div>
+      <span style="position: relative; margin-top: auto; align-self: flex-start; background: #1B1537; color: #FFFFFF; font-size: 14px; font-weight: 800; height: 44px; padding: 0 16px; border-radius: 14px; display: flex; align-items: center; gap: 8px">
+        Ver tabla
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </span>
+    </a>
+  </div>
+
+  <nav aria-label="Navegación principal" style="height: 74px; flex-shrink: 0; background: #FFFFFF; border-top: 2px solid #1B1537; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 12px 8px 12px">
+    <a href="Main.dc.html" style="text-decoration: none; color: #1B1537; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 800">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: #FFC53D; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+      </span>
+      Inicio
+    </a>
+    <a href="#" style="text-decoration: none; color: #5B5478; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"></rect><path d="M8 3h11a2 2 0 0 1 2 2v13"></path></svg>
+      </span>
+      Repaso
+    </a>
+    <a href="#" style="text-decoration: none; color: #5B5478; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
+      </span>
+      Progreso
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

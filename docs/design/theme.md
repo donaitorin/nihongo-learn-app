@@ -8,24 +8,34 @@ Source of truth: `lib/theme/`. Never hardcode these in widgets.
 | `background` | `#F3F0FF` | Screen background |
 | `ink` | `#1B1537` | Text, borders, dark buttons |
 | `accent` | `#4C3FB0` | Secondary text |
-| `navInactive` | `#5B5478` | Inactive nav items |
+| `muted` | `#5B5478` | Secondary/muted text, inactive icons |
+| `navInactive` | = `muted` | Inactive nav items |
 | `kana` / `n5` / `n4` / `n3` | `#FF7A59` / `#FFC53D` / `#4FDDB8` / `#A9B4FF` | Kana card, level cards |
 | `navActive` | = `n5` | Active nav pill |
 | `hiragana` / `katakana` | `#FF8FB8` / `#7CC8FF` | Syllabary colors |
+| `lesson` | = `n5` | Lesson cards on a route |
+| `practice` | `#3DD6B0` | Practice cards, correct answers, lesson summary |
+| `quizWrong` | `#B9B0E6` | Wrong quiz answer (same hex as `dividerDash`, different role) |
 | `emptyCellBorder` | `#CFC8F0` | Dashed border of empty table slots |
 | `dividerDash` | `#B9B0E6` | Dashed section divider |
 
 ## Fonts (`AppFonts`, `AppText`)
 - `DelaGothicOne` (400): titles, level codes, decorative glyphs.
 - `MPlusRounded` (400/700/800): all body and UI text.
-- `KleeOne` (600): only kana meant to be learned (table cells).
+- `KleeOne` (600): only kana meant to be learned (table cells, lesson tiles).
+- `AppText.eyebrow()`: 11px uppercase label ("ESPAÑOL", "TU RUTA").
 
 ## Shape (`AppRadii`, `AppDecorations`)
 - Every card: solid 2px ink border. Featured cards add the hard shadow, offset (0, 5), no blur.
-- Radii: home Kana card 24, menu cards 26, level cards 20, boxes and buttons 14.
+- Radii: home Kana card 24, menu cards 26, level cards 20, boxes and buttons 14, route and summary
+  cards 22, activity cards 20, chat bubbles 18 (tail corner 6), tiles 12, reply chip 22.
+- Shadows: `hardShadow` (0, 5), `hardShadowSmall` (0, 4) for activity cards, `hardShadowTiny` (0, 3) for
+  the reply chip and word cards.
 
 ## Shared widgets (`lib/widgets/`)
-`InkCard`, `InkButtonLabel`, `BackCircleButton`, `BottomNav`, `KanaCell`, `DashedBorderBox`, `DashedLine`.
+`InkCard`, `InkButtonLabel` (`light` variant), `BackCircleButton`, `BottomNav`, `KanaCell`, `DashedBorderBox`,
+`DashedLine`, `RouteStepCard`, `RouteNode`, `LoadError`. Chat lesson widgets are in
+`lib/widgets/lesson/`, see [chat-lesson.md](chat-lesson.md).
 
 ## Notes
 - Text sits on colored surfaces in ink. White text is used only on ink pills and buttons.
