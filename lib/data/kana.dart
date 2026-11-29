@@ -109,3 +109,31 @@ List<Kana?> kanaTableFor(Syllabary syllabary) => switch (syllabary) {
   Syllabary.hiragana => hiraganaTable,
   Syllabary.katakana => katakanaTable,
 };
+
+const _vowelOrder = ['a', 'i', 'u', 'e', 'o'];
+
+/// The kana whose Hepburn [romaji] is given (e.g. `shi`), or null.
+Kana? kanaFor(Syllabary syllabary, String romaji) {
+  for (final kana in kanaTableFor(syllabary)) {
+    if (kana?.romaji == romaji) return kana;
+  }
+  return null;
+}
+
+/// The kana of a consonant row plus a vowel (e.g. `s` + `i` → し), or null when
+/// the slot is empty. Looks the row up by position in the gojūon table, so
+/// irregular readings (`si` → `shi`) still resolve.
+Kana? kanaForSyllable(Syllabary syllabary, String consonant, String vowel) {
+  final column = _vowelOrder.indexOf(vowel);
+  if (column < 0) return null;
+  final table = kanaTableFor(syllabary);
+  for (var row = 0; row * kanaTableColumns < table.length; row++) {
+    final head = table[row * kanaTableColumns]?.romaji;
+    // Only rows that start with an "a"-column syllable name a consonant.
+    if (head == null || !head.endsWith('a')) continue;
+    if (head.substring(0, head.length - 1) == consonant) {
+      return table[row * kanaTableColumns + column];
+    }
+  }
+  return null;
+}
