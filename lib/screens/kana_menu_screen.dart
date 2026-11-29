@@ -45,7 +45,7 @@ class _TopRow extends StatelessWidget {
     return Row(
       spacing: 12,
       children: [
-        const BackCircleButton(semanticsLabel: 'Volver al inicio'),
+        const BackCircleButton(semanticsLabel: 'Volver a Kana'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(

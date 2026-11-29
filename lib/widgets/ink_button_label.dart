@@ -14,6 +14,7 @@ class InkButtonLabel extends StatelessWidget {
     required this.fontSize,
     required this.iconSize,
     this.horizontalPadding = 0,
+    this.light = false,
   });
 
   final String label;
@@ -22,14 +23,19 @@ class InkButtonLabel extends StatelessWidget {
   final double iconSize;
   final double horizontalPadding;
 
+  /// White face with an ink border and ink text, for secondary actions.
+  final bool light;
+
   @override
   Widget build(BuildContext context) {
+    final foreground = light ? AppColors.ink : AppColors.white;
     return Container(
       height: height,
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      decoration: const BoxDecoration(
-        color: AppColors.ink,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadii.box)),
+      decoration: BoxDecoration(
+        color: light ? AppColors.white : AppColors.ink,
+        border: light ? AppDecorations.inkBorder : null,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadii.box)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -41,14 +47,10 @@ class InkButtonLabel extends StatelessWidget {
             style: AppText.body(
               fontSize,
               weight: FontWeight.w800,
-              color: AppColors.white,
+              color: foreground,
             ),
           ),
-          Icon(
-            Icons.arrow_forward_rounded,
-            size: iconSize,
-            color: AppColors.white,
-          ),
+          Icon(Icons.arrow_forward_rounded, size: iconSize, color: foreground),
         ],
       ),
     );

@@ -10,7 +10,7 @@ import '../widgets/bottom_nav.dart';
 import '../widgets/dashed_border.dart';
 import '../widgets/ink_button_label.dart';
 import '../widgets/ink_card.dart';
-import 'kana_menu_screen.dart';
+import 'kana_route_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -137,7 +137,7 @@ class _KanaCard extends StatelessWidget {
       semanticsLabel: 'Kana. Entrar a Kana',
       onTap: () => Navigator.of(
         context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const KanaMenuScreen())),
+      ).push(MaterialPageRoute<void>(builder: (_) => const KanaRouteScreen())),
       child: Stack(
         fit: StackFit.passthrough,
         children: [
