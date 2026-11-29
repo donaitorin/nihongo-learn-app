@@ -9,9 +9,13 @@ import 'package:nihongo_learn_app/widgets/kana_cell.dart';
 
 import '../support/content.dart';
 import '../support/fake_audio_service.dart';
+import '../support/fonts.dart';
 import '../support/lesson_driver.dart';
 
 void main() {
+  // Real fonts, so text is as wide as on a device and overflows show up.
+  setUpAll(loadAppFonts);
+
   setUp(() => TestWidgetsFlutterBinding.ensureInitialized());
 
   Widget app() => NihongoApp(
@@ -160,38 +164,55 @@ void main() {
     });
   }
 
-  testWidgets('route, menu and the whole lesson fit at 1.3x text scale', (
-    tester,
-  ) async {
-    await useBigScreen(tester, textScale: 1.3);
-    disableAnimations(tester);
-    await tester.pumpWidget(app());
-    expect(tester.takeException(), isNull);
+  for (final scale in [1.0, 1.3]) {
+    testWidgets(
+      'Home, route, menu, both tables and the lesson fit at ${scale}x',
+      (tester) async {
+        await useBigScreen(tester, textScale: scale);
+        disableAnimations(tester);
+        await tester.pumpWidget(app());
+        expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Entrar a Kana'));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Entrar a Kana'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
 
-    await tester.tapVisible(find.text('Ver tablas'));
-    expect(tester.takeException(), isNull);
-    await tester.tapVisible(find.text('Hiragana'));
-    expect(tester.takeException(), isNull);
+        await tester.tapVisible(find.text('Ver tablas'));
+        expect(tester.takeException(), isNull);
+        await tester.tapVisible(find.text('Hiragana'));
+        expect(tester.takeException(), isNull);
 
-    // A fresh app, so the scrolled menu does not get in the way.
-    await tester.pumpWidget(
-      NihongoApp(
-        key: UniqueKey(),
-        contentLoader: testContentLoader,
-        audioService: FakeAudioService(),
-      ),
+        await tester.pumpWidget(
+          NihongoApp(
+            key: UniqueKey(),
+            contentLoader: testContentLoader,
+            audioService: FakeAudioService(),
+          ),
+        );
+        await tester.tap(find.text('Entrar a Kana'));
+        await tester.pumpAndSettle();
+        await tester.tapVisible(find.text('Ver tablas'));
+        await tester.tapVisible(find.text('Katakana'));
+        expect(find.byType(KanaTableScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // A fresh app, so the scrolled menu does not get in the way.
+        await tester.pumpWidget(
+          NihongoApp(
+            key: UniqueKey(),
+            contentLoader: testContentLoader,
+            audioService: FakeAudioService(),
+          ),
+        );
+        await tester.tap(find.text('Entrar a Kana'));
+        await tester.pumpAndSettle();
+        await tester.tapVisible(find.text('Empezar'));
+        expect(tester.takeException(), isNull);
+
+        await tester.playLesson1();
+        expect(find.text('Ir a practicar'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
     );
-    await tester.tap(find.text('Entrar a Kana'));
-    await tester.pumpAndSettle();
-    await tester.tapVisible(find.text('Empezar'));
-    expect(tester.takeException(), isNull);
-
-    await tester.playLesson1();
-    expect(find.text('Ir a practicar'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  }
 }

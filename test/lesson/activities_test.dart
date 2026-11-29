@@ -8,9 +8,13 @@ import 'package:nihongo_learn_app/theme/app_colors.dart';
 import 'package:nihongo_learn_app/theme/app_theme.dart';
 
 import '../support/content.dart';
+import '../support/fonts.dart';
 import '../support/fake_audio_service.dart';
 
 void main() {
+  // Real fonts, so text is as wide as on a device and overflows show up.
+  setUpAll(loadAppFonts);
+
   final lesson = loadLessonSync();
 
   Map<String, Object?> dataOf(String activity) => [

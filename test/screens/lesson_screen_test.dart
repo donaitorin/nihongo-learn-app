@@ -4,8 +4,12 @@ import 'package:nihongo_learn_app/screens/lesson_screen.dart';
 import 'package:nihongo_learn_app/theme/app_theme.dart';
 
 import '../support/content.dart';
+import '../support/fonts.dart';
 
 void main() {
+  // Real fonts, so text is as wide as on a device and overflows show up.
+  setUpAll(loadAppFonts);
+
   Future<void> pumpLesson(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844) * 3;
     tester.view.devicePixelRatio = 3;
