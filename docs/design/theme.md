@@ -32,6 +32,13 @@ Source of truth: `lib/theme/`. Never hardcode these in widgets.
 - Shadows: `hardShadow` (0, 5), `hardShadowSmall` (0, 4) for activity cards, `hardShadowTiny` (0, 3) for
   the reply chip and word cards.
 
+- `AppDecorations.borderOverlay(radius)`: the ink border alone, used as `foregroundDecoration` on clipped
+  cards. Fills and giant glyphs inside a card clip at the outer radius, so a border painted only
+  *behind* them loses its rounded corners. `InkCard`, the summary card and the script toggle use it.
+- Text height: no change to `AppText`. M PLUS Rounded 1c is centered (caps measured 17 px above and 16 px
+  below in a 44 px box); see the worklog of 2026-11-29 (audio and layout) for the real cause of the
+  off-center chip.
+
 ## Shared widgets (`lib/widgets/`)
 `InkCard`, `InkButtonLabel` (`light` variant), `BackCircleButton`, `BottomNav`, `KanaCell`, `DashedBorderBox`,
 `DashedLine`, `RouteStepCard`, `RouteNode`, `LoadError`. Chat lesson widgets are in

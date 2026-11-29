@@ -3,6 +3,7 @@
 Newest first.
 
 ## Worklog
+- [2026-11-29 Lesson 1 audio and layout fixes](worklog/2026-11-29-lesson-audio-and-layout.md)
 - [2026-11-29 Kana route and Lesson 1](worklog/2026-11-29-kana-route-lesson-1.md)
 - [2026-11-24 First version: Home, Kana menu, Hiragana and Katakana tables](worklog/2026-11-24-first-version.md)
 

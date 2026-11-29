@@ -35,10 +35,22 @@ mint (`practice`) with the 5px shadow.
 - Fixed-height tiles clamp text scaling to 1.0 inside the tile (like `KanaCell`); everything else grows
   with the text scale and is tested at 1.3×.
 
-## Audio (not built yet)
-`ActivityScope.onPlayKana` is `null` today. Vowel, syllable and toggle widgets already call it with the
-tapped `Kana`. To enable sound, pass `(kana) => audioService.play(kana.audioPath)` from `LessonScreen`
-(`TODO(audio)`); every kana in lesson 1 already has its mp3.
+## Audio
+`LessonScreen` wires two hooks of `ActivityScope` to the `AudioService` (taken from `AppServices`, so tests
+inject a fake). Every new sound cuts the previous one, as in the tables.
+- `onPlayKana(Kana)` plays `kana.audioPath`.
+- `onPlayAudio(String assetPath)` plays any bundled file by its path relative to `assets/`. Paths come from
+  the lesson JSON, never from widgets.
+
+| Activity | Plays |
+|---|---|
+| Vowels | The kana, on every tap (the first reveals it, later taps replay it). |
+| Syllable builder | The formed kana, on every pick, repeats included. Tapping the result tile replays it. |
+| Word reveal | The word (`audio` field of the word in the JSON), on reveal and on every later tap. Revealed cards show a decorative speaker icon (excluded from semantics). |
+
+Tiles and cards that play audio announce the hint "Tocá para escuchar". Words are in `assets/audio/words/`,
+named after the word id (`neko.mp3`), next to `assets/audio/kana/`. `audio` is optional: a word without it
+just reveals.
 
 ## Adding an activity
 1. Widget in `lib/lesson/activities/` with a `fromData(Map, ActivityScope)` factory.
