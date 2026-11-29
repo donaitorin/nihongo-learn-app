@@ -25,6 +25,8 @@ Guidance for Claude when working in this repository.
    ONE shell command in a ```bash block that I can paste from the repo root to create all the commits in
    order: steps chained with `&&`, one `git add <paths>` plus `git commit -m "<message>"` per commit,
    paths with spaces quoted, only explicit paths in `git add` (never `.` or `-A`), and no `push`.
+   Put each `git add` on a single line, however long, with a line break only after each `&&`. Never
+   wrap a command or a quoted commit message across lines.
    Never run that command yourself.
 2. **Use fvm for everything.** Run `fvm flutter ...` and `fvm dart ...`, never bare `flutter` or
    `dart`. Do not change the pinned Flutter version without asking.
