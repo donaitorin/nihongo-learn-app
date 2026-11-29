@@ -14,6 +14,9 @@ class RouteNode extends StatelessWidget {
     required this.hasConnector,
   });
 
+  /// Width of the node column, which is also the circle's diameter.
+  static const double size = 40;
+
   final int number;
 
   /// The step to do next: filled with ink.
@@ -24,12 +27,12 @@ class RouteNode extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: SizedBox(
-        width: 40,
+        width: size,
         child: Column(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: size,
+              height: size,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: current ? AppColors.ink : AppColors.white,

@@ -146,6 +146,10 @@ class _RouteDivider extends StatelessWidget {
   }
 }
 
+const double _nodeColumnWidth = RouteNode.size;
+const double _nodeGap = 12;
+const double _rowGap = 16;
+
 class _StepList extends StatelessWidget {
   const _StepList({required this.route, required this.currentIndex});
 
@@ -157,14 +161,21 @@ class _StepList extends StatelessWidget {
     final steps = route.steps;
     // A Stack, not an IntrinsicHeight row: intrinsic sizing measures text
     // unwrapped and makes the cards overflow. The node column takes the height
-    // of the card through top/bottom constraints instead.
+    // of the card through top/bottom constraints instead. Both the column and
+    // the stack are tight on width (stretch + passthrough), so every row has the
+    // same node column and the same card edges whatever its content.
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < steps.length; i++)
           Stack(
+            fit: StackFit.passthrough,
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 52, bottom: 16),
+                padding: const EdgeInsets.only(
+                  left: _nodeColumnWidth + _nodeGap,
+                  bottom: _rowGap,
+                ),
                 child: RouteStepCard(
                   step: steps[i],
                   onTap: () => openStepTarget(context, steps[i].target.raw),
@@ -174,7 +185,7 @@ class _StepList extends StatelessWidget {
                 left: 0,
                 top: 0,
                 bottom: 0,
-                width: 40,
+                width: _nodeColumnWidth,
                 child: RouteNode(
                   number: i + 1,
                   current: i == currentIndex,
