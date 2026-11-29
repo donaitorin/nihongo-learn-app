@@ -11,6 +11,22 @@ abstract final class UiSoundConfig {
 
   /// Players kept ready per sound; overlapping messages use more.
   static const maxPlayers = 2;
+
+  /// Audio context for the tone players on [platform].
+  ///
+  /// On Android every player requests audio focus by default, and a new
+  /// request makes the previous holder pause itself (`AUDIOFOCUS_LOSS`): a
+  /// tone would cut the pronunciation that is playing, and the next
+  /// pronunciation would cut the tone. Tones therefore request no focus.
+  ///
+  /// Returns null elsewhere on purpose: on iOS `setAudioContext` rewrites the
+  /// app-wide audio session, which would also change pronunciation playback.
+  static AudioContext? audioContextFor(TargetPlatform platform) {
+    if (platform != TargetPlatform.android) return null;
+    return AudioContext(
+      android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none),
+    );
+  }
 }
 
 /// Plays short interface sounds, apart from [AudioService] so neither cuts the
@@ -32,10 +48,12 @@ class UiSoundService {
   Future<void> playMessageReceived() =>
       _play(_received ??= _pool(messageReceivedSound), messageReceivedSound);
 
-  Future<AudioPool> _pool(String path) => AudioPool.createFromAsset(
-    path: path,
+  // `create` instead of `createFromAsset`: only `create` takes an audioContext.
+  Future<AudioPool> _pool(String path) => AudioPool.create(
+    source: AssetSource(path),
     maxPlayers: UiSoundConfig.maxPlayers,
     playerMode: PlayerMode.lowLatency,
+    audioContext: UiSoundConfig.audioContextFor(defaultTargetPlatform),
   );
 
   Future<void> _play(Future<AudioPool> pool, String path) async {
