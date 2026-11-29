@@ -52,6 +52,23 @@ Tiles and cards that play audio announce the hint "Tocá para escuchar". Words a
 named after the word id (`neko.mp3`), next to `assets/audio/kana/`. `audio` is optional: a word without it
 just reveals.
 
+## Chat sounds
+Two short tones make the lesson feel like a messaging app: `message_received.mp3` and `message_sent.mp3`
+(`assets/audio/ui/`, source and license in `SOURCES.md`; paths in `lib/data/asset_paths.dart`).
+- **Received:** when a guide *text* bubble replaces the typing indicator. Not for activity cards, not for
+  the typing indicator itself.
+- **Sent:** when the user's reply bubble appears after tapping the chip.
+- **No bursts.** Each message plays one tone as it appears, with the normal timing (also after "Repetir" and
+  when the lesson opens). With reduced motion several messages appear at once, so a batch plays one
+  received tone (plus one sent tone if the batch includes the reply).
+- **Separate from pronunciation.** `UiSoundService` uses its own `AudioPool` players, so a tone never cuts a
+  kana or word and vice versa. Volume is `UiSoundConfig.messageVolume` (0.45); pronunciation plays at 1.0.
+- **Who triggers them.** `LessonController` calls `onMessageReceived` / `onMessageSent`; `LessonScreen` maps
+  them to `UiSoundService`. Widgets never play sounds. After `dispose()` the controller ignores its timers'
+  callbacks.
+- **Silent switch.** Both kinds of sound use the default iOS `.playback` category, so they play with the
+  silent switch on (see the worklog's Pending section).
+
 ## Adding an activity
 1. Widget in `lib/lesson/activities/` with a `fromData(Map, ActivityScope)` factory.
 2. Register it in `activity_registry.dart`.
