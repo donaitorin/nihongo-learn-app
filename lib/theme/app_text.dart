@@ -40,6 +40,10 @@ abstract final class AppText {
     letterSpacing: letterSpacing,
   );
 
+  /// Small uppercase label above a block ("ESPAÑOL", "TOCÁ PARA RESPONDER").
+  static TextStyle eyebrow({Color color = AppColors.muted}) =>
+      body(11, weight: FontWeight.w800, letterSpacing: 0.66, color: color);
+
   /// Only for kana meant to be learned (table cells).
   static TextStyle kana(double size) => TextStyle(
     fontFamily: AppFonts.kana,
