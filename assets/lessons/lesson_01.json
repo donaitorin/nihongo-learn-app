@@ -1,0 +1,135 @@
+{
+  "id": "lesson_01",
+  "number": 1,
+  "title": "¿Qué son los kana?",
+  "guide": { "name": "Tomo", "glyph": "友" },
+  "beats": [
+    {
+      "chip": "¿Y en japonés no es igual?",
+      "msgs": [
+        { "type": "text", "text": "¡Hola! Soy Tomo. Antes de ver las tablas, te cuento cómo funciona la escritura japonesa." },
+        { "type": "text", "text": "En español usamos un abecedario: cada letra es un sonido suelto. Para escribir «ka» juntás dos letras: k + a." }
+      ]
+    },
+    {
+      "gate": "merge",
+      "hint": "Juntá k + a en la tarjeta",
+      "chip": "¿Y cómo se arman esas sílabas?",
+      "msgs": [
+        { "type": "text", "text": "No. El japonés no tiene abecedario: usa silabarios. Cada carácter es una sílaba entera. Probalo:" },
+        { "type": "activity", "activity": "merge", "data": {
+          "left": "k", "right": "a", "result": "ka",
+          "doneCaption": "una sílaba, un solo carácter"
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "¡Eso! En japonés «ka» no son dos letras: es un solo carácter, か." }
+      ]
+    },
+    {
+      "gate": "vowels",
+      "hint": "Tocá las 5 vocales",
+      "chip": "¿Y las consonantes?",
+      "msgs": [
+        { "type": "text", "text": "Todo arranca por 5 sonidos que ya conocés: nuestras vocales. Y suenan casi igual que en español." },
+        { "type": "activity", "activity": "vowels", "data": {
+          "title": "LAS 5 VOCALES",
+          "caption": "Tocá cada una para ver cómo suena",
+          "kana": ["a", "i", "u", "e", "o"]
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "Fijate el orden: en japonés no es a, e, i, o, u, sino a, i, u, e, o. Así las vas a ver en las tablas." }
+      ]
+    },
+    {
+      "gate": "syllable_builder",
+      "hint": "Armá 3 sílabas",
+      "chip": "¿Hay un solo silabario?",
+      "msgs": [
+        { "type": "text", "text": "Esas vocales se combinan con algunas de nuestras consonantes: k, s, t, n, h, m y unas pocas más. Elegí una consonante y sumale una vocal:" },
+        { "type": "activity", "activity": "syllable_builder", "data": {
+          "consonants": ["k", "s", "t", "n", "h", "m"],
+          "vowels": ["a", "i", "u", "e", "o"],
+          "required": 3
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "Así se forman casi todos los kana. Ojo con shi, chi, tsu y fu: suenan un poco distinto de lo que esperarías." },
+        { "type": "text", "text": "Las 5 vocales van solas, y ん (n) es la única consonante que va sola." }
+      ]
+    },
+    {
+      "gate": "script_toggle",
+      "hint": "Cambiá de silabario",
+      "chip": "¿Y cuándo uso cada uno?",
+      "msgs": [
+        { "type": "text", "text": "¡Hay dos! Hiragana y katakana. A los dos juntos les decimos kana. Cambiá de uno a otro y fijate qué pasa:" },
+        { "type": "activity", "activity": "script_toggle", "data": {
+          "row": ["ka", "ki", "ku", "ke", "ko"],
+          "caption": "Tocá Katakana",
+          "doneCaption": "Mismos sonidos, distinta forma"
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "Cada uno tiene 46 caracteres básicos y los dos comparten todos los sonidos. Cambia la forma, no el sonido." },
+        { "type": "text", "text": "O sea: los sonidos los aprendés una sola vez." }
+      ]
+    },
+    {
+      "gate": "word_reveal",
+      "hint": "Tocá las 4 palabras",
+      "chip": "¡Probame!",
+      "msgs": [
+        { "type": "text", "text": "Hiragana es para palabras japonesas y partículas. Katakana, para palabras extranjeras, nombres y onomatopeyas. Tocá cada palabra:" },
+        { "type": "activity", "activity": "word_reveal", "data": {
+          "words": [
+            { "jp": "ねこ", "romaji": "neko", "es": "gato", "script": "hiragana", "why": "Palabra japonesa" },
+            { "jp": "テレビ", "romaji": "terebi", "es": "tele", "script": "katakana", "why": "Viene del inglés" },
+            { "jp": "ありがとう", "romaji": "arigatō", "es": "gracias", "script": "hiragana", "why": "Palabra japonesa" },
+            { "jp": "ピザ", "romaji": "piza", "es": "pizza", "script": "katakana", "why": "Palabra extranjera" }
+          ]
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "Más adelante vas a conocer los kanji, el tercer sistema. Pero todo arranca por acá." }
+      ]
+    },
+    {
+      "gate": "quiz",
+      "hint": "Elegí una respuesta",
+      "msgs": [
+        { "type": "text", "text": "Última pregunta:" },
+        { "type": "activity", "activity": "quiz", "data": {
+          "eyebrow": "PROBÁ LO QUE APRENDISTE",
+          "question": "¿Con qué silabario escribirías «Montevideo»?",
+          "options": ["hiragana", "katakana"],
+          "correct": "katakana",
+          "feedbackCorrect": "¡Bien! Katakana.",
+          "feedbackWrong": "Casi: va en katakana.",
+          "explanation": "Es un nombre extranjero, así que va en katakana:",
+          "word": "モンテビデオ",
+          "reading": "mo · n · te · bi · de · o"
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "¡Terminaste la lección! Ya sabés qué son los kana y cómo se arman sus sonidos." },
+        { "type": "activity", "activity": "summary", "data": {
+          "glyph": "済",
+          "eyebrow": "LECCIÓN 1 COMPLETADA",
+          "title": "Lo que aprendiste",
+          "takeaways": [
+            "Un carácter = una sílaba entera.",
+            "Vocales en orden japonés: a, i, u, e, o.",
+            "Consonante + vocal: か, さ, な, ま…",
+            "Hiragana y katakana: 46 cada uno, mismos sonidos."
+          ],
+          "next": "Siguiente en tu ruta: Práctica de kana",
+          "continueLabel": "Ir a practicar",
+          "continueTarget": "screen:kana_menu",
+          "restartLabel": "Repetir"
+        } }
+      ]
+    }
+  ]
+}

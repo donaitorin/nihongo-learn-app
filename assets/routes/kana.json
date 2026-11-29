@@ -1,0 +1,25 @@
+{
+  "id": "kana",
+  "steps": [
+    {
+      "id": "lesson_01",
+      "type": "lesson",
+      "title": "¿Qué son los kana?",
+      "subtitle": "Silabarios, vocales y cómo se arman las sílabas",
+      "duration": "5 min",
+      "tag": "Empezá acá",
+      "cta": "Empezar",
+      "glyph": "字",
+      "target": "lesson:lesson_01"
+    },
+    {
+      "id": "practice_kana_tables",
+      "type": "practice",
+      "title": "Práctica de kana",
+      "subtitle": "Tablas de hiragana y katakana con audio",
+      "cta": "Ver tablas",
+      "glyph": "あア",
+      "target": "screen:kana_menu"
+    }
+  ]
+}

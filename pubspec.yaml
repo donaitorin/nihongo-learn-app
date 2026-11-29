@@ -25,6 +25,8 @@ flutter:
 
   assets:
     - assets/audio/kana/
+    - assets/routes/
+    - assets/lessons/
 
   fonts:
     - family: DelaGothicOne
