@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
@@ -26,12 +28,24 @@ class LessonFooter extends StatelessWidget {
   final String? chip;
   final VoidCallback? onChipTap;
 
+  /// Designed bottom padding; the system inset only ever makes it larger.
+  static const _baseBottomPadding = 22.0;
+
   @override
   Widget build(BuildContext context) {
+    // The lesson screen lets this bar reach the screen edge (the white fill
+    // runs under the system bar), so it must clear the system navigation bar
+    // itself: with Android's 3-button navigation the chip was half hidden.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Container(
       constraints: const BoxConstraints(minHeight: 84),
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+      padding: EdgeInsets.fromLTRB(
+        18,
+        12,
+        18,
+        math.max(_baseBottomPadding, bottomInset),
+      ),
       decoration: const BoxDecoration(
         color: AppColors.white,
         border: Border(
