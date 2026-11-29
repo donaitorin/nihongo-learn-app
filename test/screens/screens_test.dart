@@ -7,10 +7,20 @@ import 'package:nihongo_learn_app/screens/kana_table_screen.dart';
 import 'package:nihongo_learn_app/theme/app_theme.dart';
 import 'package:nihongo_learn_app/widgets/kana_cell.dart';
 
+import '../support/content.dart';
 import '../support/fake_audio_service.dart';
+import '../support/lesson_driver.dart';
 
 void main() {
   setUp(() => TestWidgetsFlutterBinding.ensureInitialized());
+
+  Widget app() => NihongoApp(contentLoader: testContentLoader);
+
+  void disableAnimations(WidgetTester tester) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
 
   Future<void> useBigScreen(WidgetTester tester, {double textScale = 1}) async {
     tester.view.physicalSize = const Size(390, 844) * 3;
@@ -20,39 +30,109 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   }
 
-  testWidgets(
-    'Home renders levels and navigates Home → Kana → table → back home',
-    (tester) async {
-      await useBigScreen(tester);
-      await tester.pumpWidget(const NihongoApp());
-
-      expect(find.text('¿Qué estudiamos hoy?'), findsOneWidget);
-      expect(find.text('N5'), findsOneWidget);
-      expect(find.text('Se abre al terminar N5'), findsOneWidget);
-
-      await tester.tap(find.text('Entrar a Kana'));
-      await tester.pumpAndSettle();
-      expect(find.text('Elegí qué silabario querés practicar'), findsOneWidget);
-
-      await tester.tap(find.text('Katakana'));
-      await tester.pumpAndSettle();
-      expect(find.text('カタカナ · 46 caracteres'), findsOneWidget);
-
-      await tester.tap(find.text('Inicio'));
-      await tester.pumpAndSettle();
-      expect(find.text('¿Qué estudiamos hoy?'), findsOneWidget);
-    },
-  );
-
-  testWidgets('back button returns to the previous screen', (tester) async {
+  testWidgets('Home renders levels and opens the Kana route', (tester) async {
     await useBigScreen(tester);
-    await tester.pumpWidget(const NihongoApp());
+    await tester.pumpWidget(app());
+
+    expect(find.text('¿Qué estudiamos hoy?'), findsOneWidget);
+    expect(find.text('N5'), findsOneWidget);
+    expect(find.text('Se abre al terminar N5'), findsOneWidget);
+
     await tester.tap(find.text('Entrar a Kana'));
     await tester.pumpAndSettle();
+    expect(
+      find.text('Seguí la ruta en orden: aprendé y practicá'),
+      findsOneWidget,
+    );
+    expect(find.text('0 de 2'), findsOneWidget);
+    expect(find.text('¿Qué son los kana?'), findsOneWidget);
+    expect(find.text('Práctica de kana'), findsOneWidget);
+    expect(find.text('LECCIÓN'), findsOneWidget);
+    expect(find.text('PRÁCTICA'), findsOneWidget);
+  });
+
+  testWidgets('route step 2 opens the Kana menu, then a table, then Inicio', (
+    tester,
+  ) async {
+    await useBigScreen(tester);
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Entrar a Kana'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ver tablas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Elegí qué silabario querés practicar'), findsOneWidget);
+
+    await tester.tap(find.text('Katakana'));
+    await tester.pumpAndSettle();
+    expect(find.text('カタカナ · 46 caracteres'), findsOneWidget);
+
+    await tester.tap(find.text('Inicio'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Qué estudiamos hoy?'), findsOneWidget);
+  });
+
+  testWidgets('back buttons walk Home ← route ← Kana menu', (tester) async {
+    await useBigScreen(tester);
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Entrar a Kana'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ver tablas'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Volver a Kana'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Seguí la ruta en orden: aprendé y practicá'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.bySemanticsLabel('Volver al inicio'));
     await tester.pumpAndSettle();
     expect(find.text('¿Qué estudiamos hoy?'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Home → route → Lesson 1 → Ir a practicar → Kana menu → back → route',
+    (tester) async {
+      await useBigScreen(tester);
+      disableAnimations(tester);
+      await tester.pumpWidget(app());
+      await tester.tap(find.text('Entrar a Kana'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Empezar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lección 1 · ¿Qué son los kana?'), findsOneWidget);
+
+      await tester.playLesson1();
+      await tester.tapVisible(find.text('Ir a practicar'));
+      expect(find.text('Elegí qué silabario querés practicar'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Volver a Kana'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Seguí la ruta en orden: aprendé y practicá'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('closing a lesson returns to the route', (tester) async {
+    await useBigScreen(tester);
+    disableAnimations(tester);
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Entrar a Kana'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Empezar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Salir de la lección'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Seguí la ruta en orden: aprendé y practicá'),
+      findsOneWidget,
+    );
   });
 
   for (final syllabary in Syllabary.values) {
@@ -77,19 +157,34 @@ void main() {
     });
   }
 
-  testWidgets('every screen lays out without overflow at 1.3x text scale', (
+  testWidgets('route, menu and the whole lesson fit at 1.3x text scale', (
     tester,
   ) async {
     await useBigScreen(tester, textScale: 1.3);
-    await tester.pumpWidget(const NihongoApp());
+    disableAnimations(tester);
+    await tester.pumpWidget(app());
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Entrar a Kana'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Hiragana'));
+    await tester.tapVisible(find.text('Ver tablas'));
+    expect(tester.takeException(), isNull);
+    await tester.tapVisible(find.text('Hiragana'));
+    expect(tester.takeException(), isNull);
+
+    // A fresh app, so the scrolled menu does not get in the way.
+    await tester.pumpWidget(
+      NihongoApp(key: UniqueKey(), contentLoader: testContentLoader),
+    );
+    await tester.tap(find.text('Entrar a Kana'));
     await tester.pumpAndSettle();
+    await tester.tapVisible(find.text('Empezar'));
+    expect(tester.takeException(), isNull);
+
+    await tester.playLesson1();
+    expect(find.text('Ir a practicar'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
