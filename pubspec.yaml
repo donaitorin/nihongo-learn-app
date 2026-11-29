@@ -25,6 +25,7 @@ flutter:
 
   assets:
     - assets/audio/kana/
+    - assets/audio/words/
     - assets/routes/
     - assets/lessons/
 

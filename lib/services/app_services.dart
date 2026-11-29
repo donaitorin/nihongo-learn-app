@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'audio_service.dart';
 import 'content_loader.dart';
 
 /// Hands the shared services to the widget tree, so screens never build them
@@ -8,10 +9,12 @@ class AppServices extends InheritedWidget {
   const AppServices({
     super.key,
     required this.contentLoader,
+    required this.audioService,
     required super.child,
   });
 
   final ContentLoader contentLoader;
+  final AudioService audioService;
 
   static const _fallback = ContentLoader();
 
@@ -20,7 +23,12 @@ class AppServices extends InheritedWidget {
       context.getInheritedWidgetOfExactType<AppServices>()?.contentLoader ??
       _fallback;
 
+  static AudioService audioServiceOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppServices>()?.audioService ??
+      AudioService.instance;
+
   @override
   bool updateShouldNotify(AppServices oldWidget) =>
-      contentLoader != oldWidget.contentLoader;
+      contentLoader != oldWidget.contentLoader ||
+      audioService != oldWidget.audioService;
 }

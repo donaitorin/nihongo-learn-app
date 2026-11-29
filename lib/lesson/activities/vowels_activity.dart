@@ -107,6 +107,7 @@ class _VowelsActivityState extends State<VowelsActivity> {
       semanticsLabel: seen
           ? kana.semanticsLabel
           : '${kana.char}, tocá para ver cómo suena',
+      semanticsHint: 'Tocá para escuchar',
       onTap: () => _tap(kana),
       footer: seen
           ? Bump(

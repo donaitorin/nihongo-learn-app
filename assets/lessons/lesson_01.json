@@ -84,10 +84,10 @@
         { "type": "text", "text": "Hiragana es para palabras japonesas y partículas. Katakana, para palabras extranjeras, nombres y onomatopeyas. Tocá cada palabra:" },
         { "type": "activity", "activity": "word_reveal", "data": {
           "words": [
-            { "jp": "ねこ", "romaji": "neko", "es": "gato", "script": "hiragana", "why": "Palabra japonesa" },
-            { "jp": "テレビ", "romaji": "terebi", "es": "tele", "script": "katakana", "why": "Viene del inglés" },
-            { "jp": "ありがとう", "romaji": "arigatō", "es": "gracias", "script": "hiragana", "why": "Palabra japonesa" },
-            { "jp": "ピザ", "romaji": "piza", "es": "pizza", "script": "katakana", "why": "Palabra extranjera" }
+            { "jp": "ねこ", "romaji": "neko", "es": "gato", "script": "hiragana", "why": "Palabra japonesa", "audio": "audio/words/neko.mp3" },
+            { "jp": "テレビ", "romaji": "terebi", "es": "tele", "script": "katakana", "why": "Viene del inglés", "audio": "audio/words/terebi.mp3" },
+            { "jp": "ありがとう", "romaji": "arigatō", "es": "gracias", "script": "hiragana", "why": "Palabra japonesa", "audio": "audio/words/arigato.mp3" },
+            { "jp": "ピザ", "romaji": "piza", "es": "pizza", "script": "katakana", "why": "Palabra extranjera", "audio": "audio/words/piza.mp3" }
           ]
         } }
       ],

@@ -8,6 +8,7 @@ import '../lesson/lesson_controller.dart';
 import '../models/lesson.dart';
 import '../navigation/step_navigation.dart';
 import '../services/app_services.dart';
+import '../services/audio_service.dart';
 import '../services/content_loader.dart';
 import '../widgets/lesson/chat_bubbles.dart';
 import '../widgets/lesson/lesson_footer.dart';
@@ -17,18 +18,28 @@ import '../widgets/load_error.dart';
 
 /// Plays a lesson script as a chat with the guide.
 class LessonScreen extends StatefulWidget {
-  const LessonScreen({super.key, required this.lessonId, this.contentLoader});
+  const LessonScreen({
+    super.key,
+    required this.lessonId,
+    this.contentLoader,
+    this.audioService,
+  });
 
   final String lessonId;
 
   /// Defaults to the one in [AppServices]; tests pass their own.
   final ContentLoader? contentLoader;
 
+  /// Defaults to [AudioService.instance]; tests pass a fake.
+  final AudioService? audioService;
+
   @override
   State<LessonScreen> createState() => _LessonScreenState();
 }
 
 class _LessonScreenState extends State<LessonScreen> {
+  late final AudioService _audio =
+      widget.audioService ?? AppServices.audioServiceOf(context);
   LessonController? _controller;
   bool _failed = false;
   final _scroll = ScrollController();
@@ -92,17 +103,26 @@ class _LessonScreenState extends State<LessonScreen> {
             ? const LoadError()
             : controller == null
             ? const SizedBox.shrink()
-            : _LessonView(controller: controller, scroll: _scroll),
+            : _LessonView(
+                controller: controller,
+                scroll: _scroll,
+                audio: _audio,
+              ),
       ),
     );
   }
 }
 
 class _LessonView extends StatefulWidget {
-  const _LessonView({required this.controller, required this.scroll});
+  const _LessonView({
+    required this.controller,
+    required this.scroll,
+    required this.audio,
+  });
 
   final LessonController controller;
   final ScrollController scroll;
+  final AudioService audio;
 
   @override
   State<_LessonView> createState() => _LessonViewState();
@@ -141,7 +161,7 @@ class _LessonViewState extends State<_LessonView> {
             child: SingleChildScrollView(
               controller: widget.scroll,
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-              child: _Chat(controller: controller),
+              child: _Chat(controller: controller, audio: widget.audio),
             ),
           ),
           LessonFooter(
@@ -165,9 +185,10 @@ class _LessonViewState extends State<_LessonView> {
 }
 
 class _Chat extends StatelessWidget {
-  const _Chat({required this.controller});
+  const _Chat({required this.controller, required this.audio});
 
   final LessonController controller;
+  final AudioService audio;
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +242,8 @@ class _Chat extends StatelessWidget {
             onOpenTarget: (target) =>
                 openStepTarget(context, target, replace: true),
             onRestart: controller.restart,
+            onPlayKana: (kana) => audio.play(kana.audioPath),
+            onPlayAudio: audio.play,
           ),
         );
     }

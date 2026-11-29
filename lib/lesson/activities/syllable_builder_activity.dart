@@ -110,7 +110,13 @@ class _SyllableBuilderActivityState extends State<SyllableBuilderActivity> {
                 ),
             ],
           ),
-          _ResultPanel(reading: _current, pick: _pick),
+          _ResultPanel(
+            reading: _current,
+            pick: _pick,
+            onTap: _current == null
+                ? null
+                : () => widget.onPlayKana?.call(_current!.kana),
+          ),
           if (_current?.isIrregular ?? false)
             PopIn(
               key: ValueKey('warning-$_pick'),
@@ -204,10 +210,15 @@ class _KeyButton extends StatelessWidget {
 }
 
 class _ResultPanel extends StatelessWidget {
-  const _ResultPanel({required this.reading, required this.pick});
+  const _ResultPanel({
+    required this.reading,
+    required this.pick,
+    required this.onTap,
+  });
 
   final SyllableReading? reading;
   final int pick;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -252,6 +263,8 @@ class _ResultPanel extends StatelessWidget {
                         kanaSize: 38,
                         radius: 16,
                         semanticsLabel: reading.kana.semanticsLabel,
+                        semanticsHint: 'Tocá para escuchar',
+                        onTap: onTap,
                         footer: Text(
                           reading.kana.romaji,
                           style: AppText.body(13, weight: FontWeight.w800),

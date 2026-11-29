@@ -16,6 +16,7 @@ class RevealWord {
     required this.es,
     required this.script,
     required this.why,
+    this.audio,
   });
 
   factory RevealWord.fromJson(Map<String, Object?> json) => RevealWord(
@@ -27,6 +28,7 @@ class RevealWord {
       orElse: () => throw FormatException('Bad script in "${json['jp']}"'),
     ),
     why: json.string('why'),
+    audio: json['audio'] as String?,
   );
 
   final String jp;
@@ -34,6 +36,9 @@ class RevealWord {
   final String es;
   final Syllabary script;
   final String why;
+
+  /// Path of the pronunciation relative to `assets/`; null when there is none.
+  final String? audio;
 }
 
 /// Cards that flip to show reading, meaning, script and reason.
@@ -43,6 +48,7 @@ class WordRevealActivity extends StatefulWidget {
     super.key,
     required this.words,
     required this.onComplete,
+    this.onPlayAudio,
   });
 
   factory WordRevealActivity.fromData(
@@ -54,10 +60,12 @@ class WordRevealActivity extends StatefulWidget {
         RevealWord.fromJson(w! as Map<String, Object?>),
     ],
     onComplete: scope.onComplete,
+    onPlayAudio: scope.onPlayAudio,
   );
 
   final List<RevealWord> words;
   final VoidCallback onComplete;
+  final ValueChanged<String>? onPlayAudio;
 
   @override
   State<WordRevealActivity> createState() => _WordRevealActivityState();
@@ -66,7 +74,9 @@ class WordRevealActivity extends StatefulWidget {
 class _WordRevealActivityState extends State<WordRevealActivity> {
   final _open = <int>{};
 
-  void _reveal(int i) {
+  void _tap(int i) {
+    final audio = widget.words[i].audio;
+    if (audio != null) widget.onPlayAudio?.call(audio);
     if (_open.contains(i)) return;
     setState(() => _open.add(i));
     if (_open.length == widget.words.length) widget.onComplete();
@@ -93,7 +103,7 @@ class _WordRevealActivityState extends State<WordRevealActivity> {
                             ? _WordCard(
                                 word: words[i],
                                 open: _open.contains(i),
-                                onTap: () => _reveal(i),
+                                onTap: () => _tap(i),
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -124,6 +134,7 @@ class _WordCard extends StatelessWidget {
       button: true,
       excludeSemantics: true,
       onTap: onTap,
+      hint: word.audio == null ? null : 'Tocá para escuchar',
       label: open
           ? '${word.jp}, ${word.romaji}, ${word.es}, ${word.script.title}'
           : '${word.jp}, tocá para ver',
@@ -139,33 +150,51 @@ class _WordCard extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 4,
-                children: [
-                  Text(
-                    word.jp,
-                    textAlign: TextAlign.center,
-                    style: AppText.kana(26).copyWith(height: 1.1),
-                  ),
-                  if (open)
-                    _FlipIn(
-                      duration: motionDuration(context, 450),
-                      child: _Details(word: word),
-                    )
-                  else
-                    Text(
-                      'Tocá',
-                      style: AppText.body(
-                        12,
-                        weight: FontWeight.w800,
-                        color: AppColors.muted,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                if (open && word.audio != null)
+                  const Positioned(
+                    right: 6,
+                    top: 6,
+                    // Decorative: the "Tocá para escuchar" hint covers it.
+                    child: ExcludeSemantics(
+                      child: Icon(
+                        Icons.volume_up_rounded,
+                        size: 16,
+                        color: AppColors.ink,
                       ),
                     ),
-                ],
-              ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        word.jp,
+                        textAlign: TextAlign.center,
+                        style: AppText.kana(26).copyWith(height: 1.1),
+                      ),
+                      if (open)
+                        _FlipIn(
+                          duration: motionDuration(context, 450),
+                          child: _Details(word: word),
+                        )
+                      else
+                        Text(
+                          'Tocá',
+                          style: AppText.body(
+                            12,
+                            weight: FontWeight.w800,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),

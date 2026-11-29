@@ -9,6 +9,7 @@ class ActivityScope {
     required this.onOpenTarget,
     required this.onRestart,
     this.onPlayKana,
+    this.onPlayAudio,
   });
 
   /// Reports that the activity's gate is satisfied. Safe to call repeatedly.
@@ -20,10 +21,12 @@ class ActivityScope {
   /// Restarts the lesson from the first beat.
   final VoidCallback onRestart;
 
-  /// Plays the pronunciation of a kana. Null until audio is wired in.
-  // TODO(audio): pass `(kana) => audioService.play(kana.audioPath)` from the
-  // lesson screen; every kana of the lesson already has its mp3.
+  /// Plays the pronunciation of a kana. Null when there is no audio (tests).
   final ValueChanged<Kana>? onPlayKana;
+
+  /// Plays a bundled file by its path relative to `assets/`, for sounds that
+  /// are not kana, such as words. Each new sound cuts the previous one.
+  final ValueChanged<String>? onPlayAudio;
 }
 
 /// Reads a typed value out of an activity's JSON data.

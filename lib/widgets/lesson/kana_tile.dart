@@ -17,6 +17,7 @@ class KanaTile extends StatelessWidget {
     required this.semanticsLabel,
     this.footer,
     this.onTap,
+    this.semanticsHint,
     this.radius = AppRadii.box,
   });
 
@@ -25,6 +26,9 @@ class KanaTile extends StatelessWidget {
   final double height;
   final double kanaSize;
   final String semanticsLabel;
+
+  /// Announced after the label, for tiles that play a sound.
+  final String? semanticsHint;
   final Widget? footer;
   final VoidCallback? onTap;
   final double radius;
@@ -57,6 +61,7 @@ class KanaTile extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: semanticsLabel,
+      hint: onTap == null ? null : semanticsHint,
       excludeSemantics: true,
       onTap: onTap,
       child: tile,
