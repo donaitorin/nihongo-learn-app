@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nihongo_learn_app/data/asset_paths.dart';
 import 'package:nihongo_learn_app/data/kana.dart';
 import 'package:nihongo_learn_app/lesson/activities/word_reveal_activity.dart';
 import 'package:nihongo_learn_app/models/lesson.dart';
@@ -65,5 +66,15 @@ void main() {
         expect(exists(k.audioPath), isTrue, reason: '$r → ${k.audioPath}');
       }
     }
+  });
+
+  test('both chat sounds are bundled and the folder is registered', () {
+    for (final path in [messageSentSound, messageReceivedSound]) {
+      expect(exists(path), isTrue, reason: path);
+    }
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      contains('assets/audio/ui/'),
+    );
   });
 }

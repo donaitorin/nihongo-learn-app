@@ -4,6 +4,9 @@ import 'package:nihongo_learn_app/screens/lesson_screen.dart';
 import 'package:nihongo_learn_app/theme/app_theme.dart';
 
 import '../support/content.dart';
+import '../support/fake_audio_service.dart';
+import '../support/fake_ui_sound_service.dart';
+import '../support/lesson_driver.dart';
 import '../support/fonts.dart';
 
 void main() {
@@ -81,5 +84,45 @@ void main() {
     expect(find.bySemanticsLabel('Progreso: parte 1 de 7'), findsOneWidget);
     expect(find.bySemanticsLabel('Salir de la lección'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('message sounds and pronunciation are independent channels', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final audio = FakeAudioService();
+    final ui = FakeUiSoundService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: LessonScreen(
+          lessonId: 'lesson_01',
+          contentLoader: testContentLoader,
+          audioService: audio,
+          uiSoundService: ui,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(ui.received, 1, reason: 'first batch of guide texts');
+
+    await tester.reply('¿Y en japonés no es igual?');
+    await tester.tapVisible(find.text('Tocá para juntar k + a'));
+    await tester.reply('¿Y cómo se arman esas sílabas?');
+    expect(ui.sent, 2);
+    final soundsBefore = ui.received;
+
+    await tester.tapVisible(
+      find.bySemanticsLabel('あ, tocá para ver cómo suena'),
+    );
+    // Pronunciation went to the audio service; the chat tones are untouched.
+    expect(audio.played, ['audio/kana/a.mp3']);
+    expect(ui.received, soundsBefore);
+    expect(ui.sent, 2);
   });
 }

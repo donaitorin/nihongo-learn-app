@@ -158,4 +158,116 @@ void main() {
     expect(c.gateDone, isTrue, reason: 'beat 0 has no gate');
     expect(c.visibleItems, hasLength(2));
   });
+
+  group('message sounds', () {
+    var received = 0;
+    var sent = 0;
+
+    LessonController sounding(WidgetTester tester, {bool reduced = false}) {
+      received = sent = 0;
+      final c = LessonController(
+        lesson,
+        reducedMotion: reduced,
+        onMessageReceived: () => received++,
+        onMessageSent: () => sent++,
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    int guideTexts(Beat b) => b.msgs.whereType<TextMessage>().length;
+
+    testWidgets('one received sound per guide text, as each one appears', (
+      tester,
+    ) async {
+      sounding(tester).start();
+      expect(received, 0, reason: 'nothing yet while typing');
+      await tester.pump(const Duration(milliseconds: 1000));
+      expect(received, 1);
+      await tester.pump(const Duration(milliseconds: 1000));
+      expect(received, guideTexts(lesson.beats[0]));
+      expect(sent, 0);
+    });
+
+    testWidgets('a reply plays one sent sound, then the next beat\'s texts', (
+      tester,
+    ) async {
+      final c = sounding(tester)..start();
+      await tester.pump(const Duration(seconds: 2));
+      final before = received;
+
+      c.reply();
+      expect(sent, 0, reason: 'plays when the bubble appears');
+      await tester.pump(LessonTiming.reply);
+      expect(sent, 1);
+      expect(received, before);
+
+      await tester.pump(LessonTiming.text);
+      expect(received, before + 1);
+      await tester.pump(LessonTiming.card); // let the card timer finish
+    });
+
+    testWidgets('activity cards make no sound', (tester) async {
+      final c = sounding(tester)..start();
+      await tester.pump(const Duration(seconds: 2));
+      c.reply();
+      // User bubble, one text, then the card (650 ms): only the text sounds.
+      await tester.pump(LessonTiming.reply);
+      await tester.pump(LessonTiming.text);
+      final afterText = received;
+      await tester.pump(LessonTiming.card);
+      expect(
+        c.items[c.shown - 1].isGuideText,
+        isFalse,
+        reason: 'card is shown',
+      );
+      expect(received, afterText);
+      expect(sent, 1);
+    });
+
+    testWidgets('reduced motion: one received sound for a whole batch', (
+      tester,
+    ) async {
+      final c = sounding(tester, reduced: true)..start();
+      expect(c.caughtUp, isTrue);
+      expect(guideTexts(lesson.beats[0]), greaterThan(1));
+      expect(received, 1);
+      expect(sent, 0);
+
+      // The reply batch holds the user bubble and the next guide texts.
+      c.reply();
+      expect(sent, 1);
+      expect(received, 2);
+    });
+
+    testWidgets('restart plays one sound per message, with normal timing', (
+      tester,
+    ) async {
+      final c = sounding(tester)..start();
+      await tester.pump(const Duration(seconds: 2));
+      c.restart();
+      received = sent = 0;
+      expect(received, 0);
+      await tester.pump(const Duration(milliseconds: 999));
+      expect(received, 0);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(received, 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(received, 2);
+    });
+
+    testWidgets('no sounds after dispose', (tester) async {
+      final c = LessonController(
+        lesson,
+        onMessageReceived: () => received++,
+        onMessageSent: () => sent++,
+      );
+      received = sent = 0;
+      c.start();
+      c.dispose();
+      await tester.pump(const Duration(seconds: 5));
+      expect(received, 0);
+      expect(sent, 0);
+    });
+  });
 }
