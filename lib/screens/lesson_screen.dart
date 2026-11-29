@@ -9,6 +9,7 @@ import '../models/lesson.dart';
 import '../navigation/step_navigation.dart';
 import '../services/app_services.dart';
 import '../services/audio_service.dart';
+import '../services/ui_sound_service.dart';
 import '../services/content_loader.dart';
 import '../widgets/lesson/chat_bubbles.dart';
 import '../widgets/lesson/lesson_footer.dart';
@@ -23,6 +24,7 @@ class LessonScreen extends StatefulWidget {
     required this.lessonId,
     this.contentLoader,
     this.audioService,
+    this.uiSoundService,
   });
 
   final String lessonId;
@@ -33,6 +35,9 @@ class LessonScreen extends StatefulWidget {
   /// Defaults to [AudioService.instance]; tests pass a fake.
   final AudioService? audioService;
 
+  /// Defaults to the one in [AppServices]; tests pass a fake.
+  final UiSoundService? uiSoundService;
+
   @override
   State<LessonScreen> createState() => _LessonScreenState();
 }
@@ -40,6 +45,8 @@ class LessonScreen extends StatefulWidget {
 class _LessonScreenState extends State<LessonScreen> {
   late final AudioService _audio =
       widget.audioService ?? AppServices.audioServiceOf(context);
+  late final UiSoundService _uiSounds =
+      widget.uiSoundService ?? AppServices.uiSoundServiceOf(context);
   LessonController? _controller;
   bool _failed = false;
   final _scroll = ScrollController();
@@ -54,7 +61,11 @@ class _LessonScreenState extends State<LessonScreen> {
         .then((lesson) {
           if (!mounted) return;
           setState(() {
-            _controller = LessonController(lesson)..addListener(_onChange);
+            _controller = LessonController(
+              lesson,
+              onMessageReceived: () => _uiSounds.playMessageReceived(),
+              onMessageSent: () => _uiSounds.playMessageSent(),
+            )..addListener(_onChange);
           });
         })
         .catchError((Object error) {

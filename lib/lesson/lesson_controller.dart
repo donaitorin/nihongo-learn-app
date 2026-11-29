@@ -38,13 +38,27 @@ class ChatItem {
 /// Plays a [Lesson]: reveals messages one by one, holds at gates and moves
 /// through the beats. It has no widgets, so it is tested with plain timers.
 class LessonController extends ChangeNotifier {
-  LessonController(this.lesson, {this.reducedMotion = false});
+  LessonController(
+    this.lesson, {
+    this.reducedMotion = false,
+    this.onMessageReceived,
+    this.onMessageSent,
+  });
 
   final Lesson lesson;
 
   /// When true there are no delays: everything the current state allows is
   /// shown at once. Gates still apply.
   bool reducedMotion;
+
+  /// A guide text bubble appeared. Called once per bubble, or once per batch
+  /// when reduced motion shows several at the same time. Cards never call it.
+  final VoidCallback? onMessageReceived;
+
+  /// The user's reply bubble appeared.
+  final VoidCallback? onMessageSent;
+
+  bool _disposed = false;
 
   int _beat = 0;
   int _shown = 0;
@@ -135,7 +149,9 @@ class LessonController extends ChangeNotifier {
     final all = items;
     if (_shown >= all.length) return;
     if (reducedMotion) {
+      final from = _shown;
       _shown = all.length;
+      _announce(all.sublist(from));
       notifyListeners();
       return;
     }
@@ -147,13 +163,23 @@ class LessonController extends ChangeNotifier {
     };
     _timer = Timer(delay, () {
       _shown++;
+      _announce([next]);
       notifyListeners();
       _tick();
     });
   }
 
+  /// Sounds for the [appeared] items: at most one of each kind, so a batch is
+  /// never a burst. Ignored once disposed.
+  void _announce(List<ChatItem> appeared) {
+    if (_disposed) return;
+    if (appeared.any((i) => i.sender == ChatSender.user)) onMessageSent?.call();
+    if (appeared.any((i) => i.isGuideText)) onMessageReceived?.call();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     _timer?.cancel();
     super.dispose();
   }
