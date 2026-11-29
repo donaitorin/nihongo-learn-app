@@ -9,7 +9,7 @@ Engine and data format: [ADR 0003](../decisions/0003-data-driven-route-and-lesso
 | Header | `LessonHeader` | Close button (44, "Salir de la lección"), guide avatar 44, name, "Lección N · title", progress bar. 2px ink border at the bottom. |
 | Progress | in `LessonHeader` | One segment per beat: done = `kana` (coral), current = `n5` (yellow), pending = white. Label "Progreso: parte N de M". |
 | Chat | `GuideBubble`, `UserBubble`, `TypingIndicator`, `ActivityCard` | Scrolls to the newest message after every change. |
-| Footer | `LessonFooter` | One of: "<Guide> está escribiendo…", the hint (accent, up arrow), or "TOCÁ PARA RESPONDER" + reply chip. Min height 84. |
+| Footer | `LessonFooter` | One of: "<Guide> está escribiendo…", the hint (accent, up arrow), or "TOCÁ PARA RESPONDER" + reply chip. Min height 84. Bottom padding is 22 or the system bottom inset, whichever is larger: the bar runs to the screen edge, so it clears the Android 3-button bar itself. |
 
 ## Bubbles
 - Guide: left, white, 2px ink border, radius 18 with the bottom-left corner 6. Max 90% of the width.
@@ -66,6 +66,10 @@ Two short tones make the lesson feel like a messaging app: `message_received.mp3
 - **Who triggers them.** `LessonController` calls `onMessageReceived` / `onMessageSent`; `LessonScreen` maps
   them to `UiSoundService`. Widgets never play sounds. After `dispose()` the controller ignores its timers'
   callbacks.
+- **Android audio focus.** Android players request audio focus by default and a new request pauses the
+  previous holder, so a tone would cut pronunciation and vice versa. The tone pools use
+  `UiSoundConfig.audioContextFor`, which returns an Android context with `AndroidAudioFocus.none` and null on
+  other platforms (on iOS `setAudioContext` rewrites the global session). Pronunciation keeps the default.
 - **Silent switch.** Both kinds of sound use the default iOS `.playback` category, so they play with the
   silent switch on (see the worklog's Pending section).
 
