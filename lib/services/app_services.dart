@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'audio_service.dart';
+import '../practice/practice_settings_store.dart';
 import 'content_loader.dart';
 import 'table_marks.dart';
 import 'ui_sound_service.dart';
@@ -14,6 +15,7 @@ class AppServices extends InheritedWidget {
     required this.audioService,
     required this.uiSoundService,
     required this.tableMarks,
+    required this.practiceSettings,
     required super.child,
   });
 
@@ -21,6 +23,7 @@ class AppServices extends InheritedWidget {
   final AudioService audioService;
   final UiSoundService uiSoundService;
   final TableMarks tableMarks;
+  final PracticeSettingsStore practiceSettings;
 
   static const _fallback = ContentLoader();
 
@@ -41,10 +44,15 @@ class AppServices extends InheritedWidget {
   static TableMarks? tableMarksOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<AppServices>()?.tableMarks;
 
+  /// Null outside the app (a practice screen shown alone in a test).
+  static PracticeSettingsStore? practiceSettingsOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppServices>()?.practiceSettings;
+
   @override
   bool updateShouldNotify(AppServices oldWidget) =>
       contentLoader != oldWidget.contentLoader ||
       audioService != oldWidget.audioService ||
       uiSoundService != oldWidget.uiSoundService ||
-      tableMarks != oldWidget.tableMarks;
+      tableMarks != oldWidget.tableMarks ||
+      practiceSettings != oldWidget.practiceSettings;
 }

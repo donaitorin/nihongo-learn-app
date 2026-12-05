@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'data/app_info.dart';
 import 'screens/home_screen.dart';
+import 'practice/practice_settings_store.dart';
 import 'services/app_services.dart';
 import 'services/audio_service.dart';
 import 'services/ui_sound_service.dart';
@@ -16,6 +17,7 @@ class NihongoApp extends StatefulWidget {
     this.audioService,
     this.uiSoundService,
     this.tableMarks,
+    this.practiceSettings,
   });
 
   final ContentLoader contentLoader;
@@ -29,6 +31,9 @@ class NihongoApp extends StatefulWidget {
   /// Defaults to a new one owned by the app; tests may pass theirs.
   final TableMarks? tableMarks;
 
+  /// Defaults to a new one owned by the app; tests may pass theirs.
+  final PracticeSettingsStore? practiceSettings;
+
   @override
   State<NihongoApp> createState() => _NihongoAppState();
 }
@@ -36,10 +41,13 @@ class NihongoApp extends StatefulWidget {
 class _NihongoAppState extends State<NihongoApp> {
   // Owned here so both practice tables share it for the whole session.
   late final TableMarks _tableMarks = widget.tableMarks ?? TableMarks();
+  late final PracticeSettingsStore _practiceSettings =
+      widget.practiceSettings ?? PracticeSettingsStore();
 
   @override
   void dispose() {
     if (widget.tableMarks == null) _tableMarks.dispose();
+    if (widget.practiceSettings == null) _practiceSettings.dispose();
     super.dispose();
   }
 
@@ -50,6 +58,7 @@ class _NihongoAppState extends State<NihongoApp> {
       audioService: widget.audioService ?? AudioService.instance,
       uiSoundService: widget.uiSoundService ?? UiSoundService.instance,
       tableMarks: _tableMarks,
+      practiceSettings: _practiceSettings,
       child: MaterialApp(
         title: appName,
         debugShowCheckedModeBanner: false,
