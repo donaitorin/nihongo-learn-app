@@ -324,7 +324,7 @@ void main() {
     await tester.tap(find.text('Entrar a Kana'));
     await tester.pumpAndSettle();
     await tester.tapVisible(find.text('Ver tablas'));
-    await tester.tapVisible(find.text('Hiragana'));
+    await tester.tapVisible(find.bySemanticsLabel('Ver la tabla de hiragana'));
     expect(find.byType(KanaTableScreen), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Tenten, desactivado'));
     await tester.pumpAndSettle();
@@ -332,7 +332,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Volver a Kana'));
     await tester.pumpAndSettle();
-    await tester.tapVisible(find.text('Katakana'));
+    await tester.tapVisible(find.bySemanticsLabel('Ver la tabla de katakana'));
     expect(find.text('カタカナ · 66 caracteres'), findsOneWidget);
     expect(find.bySemanticsLabel('Tenten, activado'), findsOneWidget);
     expect(find.bySemanticsLabel('Maru, desactivado'), findsOneWidget);
@@ -342,7 +342,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Volver a Kana'));
     await tester.pumpAndSettle();
-    await tester.tapVisible(find.text('Hiragana'));
+    await tester.tapVisible(find.bySemanticsLabel('Ver la tabla de hiragana'));
     expect(find.text('ひらがな · 71 caracteres'), findsOneWidget);
   });
 

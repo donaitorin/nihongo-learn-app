@@ -6,8 +6,9 @@ import '../theme/app_decorations.dart';
 import '../theme/app_text.dart';
 import '../widgets/back_circle_button.dart';
 import '../widgets/bottom_nav.dart';
-import '../widgets/ink_button_label.dart';
 import '../widgets/ink_card.dart';
+import '../practice/practice_settings.dart';
+import 'kana_practice_screen.dart';
 import 'kana_table_screen.dart';
 
 class KanaMenuScreen extends StatelessWidget {
@@ -78,7 +79,7 @@ class _Title extends StatelessWidget {
       children: [
         Text('Kana', style: AppText.display(40, height: 1)),
         Text(
-          'Elegí qué silabario querés practicar',
+          'Elegí un silabario y cómo querés practicarlo',
           style: AppText.body(14, height: 1.4, color: AppColors.accent),
         ),
       ],
@@ -91,65 +92,158 @@ class _SyllabaryCard extends StatelessWidget {
 
   final Syllabary syllabary;
 
+  void _open(BuildContext context, Widget screen) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
   @override
   Widget build(BuildContext context) {
-    return InkCard(
-      color: syllabary.color,
-      radius: AppRadii.kanaMenuCard,
-      shadow: true,
-      minHeight: 230,
-      semanticsLabel: '${syllabary.title}. Ver tabla',
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => KanaTableScreen(syllabary: syllabary),
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          Positioned(
-            right: syllabary == Syllabary.hiragana ? -10 : -4,
-            bottom: syllabary == Syllabary.hiragana ? -34 : -30,
-            child: ExcludeSemantics(
-              child: IgnorePointer(
-                child: Text(
-                  syllabary.glyph,
-                  style: AppText.decoration(
-                    190,
-                    color: AppColors.white.withValues(alpha: 0.4),
+    final name = syllabary.title.toLowerCase();
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: syllabary.title,
+      child: InkCard(
+        color: syllabary.color,
+        radius: AppRadii.kanaMenuCard,
+        shadow: true,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Positioned(
+              right: syllabary == Syllabary.hiragana ? -10 : -4,
+              top: syllabary == Syllabary.hiragana ? -30 : -28,
+              child: ExcludeSemantics(
+                child: IgnorePointer(
+                  child: Text(
+                    syllabary.glyph,
+                    style: AppText.decoration(
+                      170,
+                      color: AppColors.white.withValues(alpha: 0.4),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            // spaceBetween pushes the button to the bottom of the card's minimum
-            // height; spacing keeps the gap when the content is taller than that.
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  Row(
+                    spacing: 12,
+                    children: [
+                      _GlyphBox(glyph: syllabary.glyph),
+                      Expanded(child: _Titles(syllabary: syllabary)),
+                    ],
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 220),
+                    child: Text(
+                      syllabary.description,
+                      style: AppText.body(13, height: 1.35),
+                    ),
+                  ),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: _ActionButton(
+                            icon: Icons.grid_view_rounded,
+                            label: 'Tabla',
+                            semanticsLabel: 'Ver la tabla de $name',
+                            onTap: () => _open(
+                              context,
+                              KanaTableScreen(syllabary: syllabary),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _ActionButton(
+                            icon: Icons.visibility_outlined,
+                            label: 'Lectura',
+                            semanticsLabel: 'Practicar lectura de $name',
+                            onTap: () => _open(
+                              context,
+                              KanaPracticeScreen(
+                                syllabary: syllabary,
+                                mode: PracticeMode.reading,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _ActionButton(
+                            icon: Icons.headphones_outlined,
+                            label: 'Escucha',
+                            semanticsLabel: 'Practicar escucha de $name',
+                            onTap: () => _open(
+                              context,
+                              KanaPracticeScreen(
+                                syllabary: syllabary,
+                                mode: PracticeMode.listening,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 70),
+        decoration: AppDecorations.card(
+          color: AppColors.white,
+          radius: AppRadii.practiceTile,
+          shadows: AppDecorations.hardShadowTiny,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: 10,
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 4,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 10,
-                  children: [
-                    _GlyphBox(glyph: syllabary.glyph),
-                    _Texts(syllabary: syllabary),
-                  ],
-                ),
-                const InkButtonLabel(
-                  label: 'Ver tabla',
-                  height: 44,
-                  fontSize: 14,
-                  iconSize: 16,
-                  horizontalPadding: 16,
-                ),
+                Icon(icon, size: 22, color: AppColors.ink),
+                Text(label, style: AppText.body(13, weight: FontWeight.w800)),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -163,20 +257,20 @@ class _GlyphBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 64,
-      height: 64,
+      width: 56,
+      height: 56,
       alignment: Alignment.center,
       decoration: AppDecorations.card(
         color: AppColors.white,
-        radius: AppRadii.menuGlyph,
+        radius: AppRadii.practiceTile,
       ),
-      child: Text(glyph, style: AppText.display(34, height: 1)),
+      child: Text(glyph, style: AppText.display(30, height: 1)),
     );
   }
 }
 
-class _Texts extends StatelessWidget {
-  const _Texts({required this.syllabary});
+class _Titles extends StatelessWidget {
+  const _Titles({required this.syllabary});
 
   final Syllabary syllabary;
 
@@ -184,23 +278,13 @@ class _Texts extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
+      spacing: 1,
       children: [
         Text(
           syllabary.japaneseName,
-          style: AppText.body(13, weight: FontWeight.w800),
+          style: AppText.body(12, weight: FontWeight.w800),
         ),
-        Text(syllabary.title, style: AppText.display(30, height: 1.05)),
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 190),
-            child: Text(
-              syllabary.description,
-              style: AppText.body(13, height: 1.35),
-            ),
-          ),
-        ),
+        Text(syllabary.title, style: AppText.display(28, height: 1.05)),
       ],
     );
   }

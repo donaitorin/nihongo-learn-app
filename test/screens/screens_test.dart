@@ -69,9 +69,12 @@ void main() {
 
     await tester.tap(find.text('Ver tablas'));
     await tester.pumpAndSettle();
-    expect(find.text('Elegí qué silabario querés practicar'), findsOneWidget);
+    expect(
+      find.text('Elegí un silabario y cómo querés practicarlo'),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text('Katakana'));
+    await tester.tap(find.bySemanticsLabel('Ver la tabla de katakana'));
     await tester.pumpAndSettle();
     expect(find.text('カタカナ · 46 caracteres'), findsOneWidget);
 
@@ -128,7 +131,10 @@ void main() {
         findsOneWidget,
       );
       await tester.tapVisible(find.text('Ir a practicar'));
-      expect(find.text('Elegí qué silabario querés practicar'), findsOneWidget);
+      expect(
+        find.text('Elegí un silabario y cómo querés practicarlo'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.bySemanticsLabel('Volver a Kana'));
       await tester.pumpAndSettle();
@@ -193,7 +199,9 @@ void main() {
 
         await tester.tapVisible(find.text('Ver tablas'));
         expect(tester.takeException(), isNull);
-        await tester.tapVisible(find.text('Hiragana'));
+        await tester.tapVisible(
+          find.bySemanticsLabel('Ver la tabla de hiragana'),
+        );
         expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(
@@ -206,7 +214,9 @@ void main() {
         await tester.tap(find.text('Entrar a Kana'));
         await tester.pumpAndSettle();
         await tester.tapVisible(find.text('Ver tablas'));
-        await tester.tapVisible(find.text('Katakana'));
+        await tester.tapVisible(
+          find.bySemanticsLabel('Ver la tabla de katakana'),
+        );
         expect(find.byType(KanaTableScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
 
