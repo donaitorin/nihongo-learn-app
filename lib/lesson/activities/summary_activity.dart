@@ -15,7 +15,7 @@ class SummaryActivity extends StatelessWidget {
     required this.eyebrow,
     required this.title,
     required this.takeaways,
-    required this.next,
+    this.next,
     required this.continueLabel,
     required this.restartLabel,
     required this.onContinue,
@@ -26,16 +26,19 @@ class SummaryActivity extends StatelessWidget {
     Map<String, Object?> data,
     ActivityScope scope,
   ) {
-    final target = data.string('continueTarget');
+    final next = scope.nextStep;
+    final target = next.target;
     return SummaryActivity(
       glyph: data.string('glyph'),
       eyebrow: data.string('eyebrow'),
       title: data.string('title'),
       takeaways: data.strings('takeaways'),
-      next: data.string('next'),
-      continueLabel: data.string('continueLabel'),
+      next: next.line,
+      continueLabel: next.label,
       restartLabel: data.string('restartLabel'),
-      onContinue: () => scope.onOpenTarget(target),
+      onContinue: () => target == null
+          ? scope.onBackToRoute?.call()
+          : scope.onOpenTarget(target),
       onRestart: scope.onRestart,
     );
   }
@@ -44,7 +47,9 @@ class SummaryActivity extends StatelessWidget {
   final String eyebrow;
   final String title;
   final List<String> takeaways;
-  final String next;
+
+  /// Null when the lesson is the last step of its route.
+  final String? next;
   final String continueLabel;
   final String restartLabel;
   final VoidCallback onContinue;
@@ -102,10 +107,11 @@ class SummaryActivity extends StatelessWidget {
                         ),
                         child: Text(t, style: AppText.body(13, height: 1.35)),
                       ),
-                    Text(
-                      next,
-                      style: AppText.body(12, weight: FontWeight.w800),
-                    ),
+                    if (next != null)
+                      Text(
+                        next!,
+                        style: AppText.body(12, weight: FontWeight.w800),
+                      ),
                     Row(
                       spacing: 8,
                       children: [

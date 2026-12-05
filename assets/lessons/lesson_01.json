@@ -124,9 +124,6 @@
             "Consonante + vocal: か, さ, な, ま…",
             "Hiragana y katakana: 46 cada uno, mismos sonidos."
           ],
-          "next": "Siguiente en tu ruta: Práctica de kana",
-          "continueLabel": "Ir a practicar",
-          "continueTarget": "screen:kana_menu",
           "restartLabel": "Repetir"
         } }
       ]

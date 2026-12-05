@@ -6,6 +6,8 @@ import '../lesson/activities/activity_registry.dart';
 import '../lesson/activities/activity_scope.dart';
 import '../lesson/lesson_controller.dart';
 import '../models/lesson.dart';
+import '../models/route_step.dart';
+import '../navigation/next_step.dart';
 import '../navigation/step_navigation.dart';
 import '../services/app_services.dart';
 import '../services/audio_service.dart';
@@ -48,6 +50,7 @@ class _LessonScreenState extends State<LessonScreen> {
   late final UiSoundService _uiSounds =
       widget.uiSoundService ?? AppServices.uiSoundServiceOf(context);
   LessonController? _controller;
+  NextStep _nextStep = const NextStep.backToRoute();
   bool _failed = false;
   final _scroll = ScrollController();
   Timer? _lateScroll;
@@ -56,10 +59,12 @@ class _LessonScreenState extends State<LessonScreen> {
   void initState() {
     super.initState();
     final loader = widget.contentLoader ?? AppServices.contentLoaderOf(context);
-    loader
-        .loadLesson(widget.lessonId)
-        .then((lesson) {
+    // The route tells the summary card what comes next.
+    Future.wait([loader.loadLesson(widget.lessonId), loader.loadKanaRoute()])
+        .then((loaded) {
           if (!mounted) return;
+          final lesson = loaded[0] as Lesson;
+          _nextStep = NextStep.after(loaded[1] as LearningRoute, lesson.id);
           setState(() {
             _controller = LessonController(
               lesson,
@@ -118,6 +123,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 controller: controller,
                 scroll: _scroll,
                 audio: _audio,
+                nextStep: _nextStep,
               ),
       ),
     );
@@ -129,11 +135,13 @@ class _LessonView extends StatefulWidget {
     required this.controller,
     required this.scroll,
     required this.audio,
+    required this.nextStep,
   });
 
   final LessonController controller;
   final ScrollController scroll;
   final AudioService audio;
+  final NextStep nextStep;
 
   @override
   State<_LessonView> createState() => _LessonViewState();
@@ -172,7 +180,11 @@ class _LessonViewState extends State<_LessonView> {
             child: SingleChildScrollView(
               controller: widget.scroll,
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-              child: _Chat(controller: controller, audio: widget.audio),
+              child: _Chat(
+                controller: controller,
+                audio: widget.audio,
+                nextStep: widget.nextStep,
+              ),
             ),
           ),
           LessonFooter(
@@ -196,10 +208,15 @@ class _LessonViewState extends State<_LessonView> {
 }
 
 class _Chat extends StatelessWidget {
-  const _Chat({required this.controller, required this.audio});
+  const _Chat({
+    required this.controller,
+    required this.audio,
+    required this.nextStep,
+  });
 
   final LessonController controller;
   final AudioService audio;
+  final NextStep nextStep;
 
   @override
   Widget build(BuildContext context) {
@@ -252,6 +269,8 @@ class _Chat extends StatelessWidget {
             // back from the destination returns to the route.
             onOpenTarget: (target) =>
                 openStepTarget(context, target, replace: true),
+            onBackToRoute: () => Navigator.of(context).maybePop(),
+            nextStep: nextStep,
             onRestart: controller.restart,
             onPlayKana: (kana) => audio.play(kana.audioPath),
             onPlayAudio: audio.play,

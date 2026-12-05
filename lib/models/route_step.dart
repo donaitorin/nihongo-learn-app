@@ -96,4 +96,15 @@ class LearningRoute {
 
   final String id;
   final List<RouteStep> steps;
+
+  /// How a step is named in running text: lessons are numbered by their
+  /// position among the lessons ("Lección 2 · Tenten y maru"), practices
+  /// use their title.
+  String displayTitle(RouteStep step) {
+    if (step.type != StepType.lesson) return step.title;
+    final number =
+        steps.where((s) => s.type == StepType.lesson).toList().indexOf(step) +
+        1;
+    return 'Lección $number · ${step.title}';
+  }
 }

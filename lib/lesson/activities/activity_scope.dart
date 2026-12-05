@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../data/kana.dart';
+import '../../navigation/next_step.dart';
 
 /// What the lesson player offers to every activity.
 class ActivityScope {
@@ -8,6 +9,8 @@ class ActivityScope {
     required this.onComplete,
     required this.onOpenTarget,
     required this.onRestart,
+    this.onBackToRoute,
+    this.nextStep = const NextStep.backToRoute(),
     this.onPlayKana,
     this.onPlayAudio,
   });
@@ -17,6 +20,12 @@ class ActivityScope {
 
   /// Opens a route target such as `screen:kana_menu`.
   final ValueChanged<String> onOpenTarget;
+
+  /// Leaves the lesson for the route screen it was opened from.
+  final VoidCallback? onBackToRoute;
+
+  /// What follows this lesson in its route, for the summary card.
+  final NextStep nextStep;
 
   /// Restarts the lesson from the first beat.
   final VoidCallback onRestart;
