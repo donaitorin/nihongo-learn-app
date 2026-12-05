@@ -48,6 +48,10 @@ inject a fake). Every new sound cuts the previous one, as in the tables.
 | Syllable builder | The formed kana, on every pick, repeats included. Tapping the result tile replays it. |
 | Word reveal | The word (`audio` field of the word in the JSON), on reveal and on every later tap. Revealed cards show a decorative speaker icon (excluded from semantics). |
 
+| Stamp | The marked kana, when the stamp is placed (it also completes the gate). |
+| Mark rows | The result kana when a row is revealed, and again on every later tap of that row. |
+| Mark selector | The shown kana on every option tap (は, ば, ぱ), including re-tapping the selected one. |
+
 Tiles and cards that play audio announce the hint "Tocá para escuchar". Words are in `assets/audio/words/`,
 named after the word id (`neko.mp3`), next to `assets/audio/kana/`. `audio` is optional: a word without it
 just reveals.
@@ -72,6 +76,40 @@ Two short tones make the lesson feel like a messaging app: `message_received.mp3
   other platforms (on iOS `setAudioContext` rewrites the global session). Pronunciation keeps the default.
 - **Silent switch.** Both kinds of sound use the default iOS `.playback` category, so they play with the
   silent switch on (see the worklog's Pending section).
+
+## Lesson 2 activities (tenten and maru)
+Kana in the JSON are ids: `base` is a romaji id (`ka`) and `mark` is `tenten` or `maru`; the marked kana is
+looked up with `kanaWithMark` in `lib/data/kana.dart`. Mark colors come from `lib/theme/kana_mark_style.dart`.
+| Id | What it is | Gate |
+|---|---|---|
+| `stamp` | Base tile + button; the mark drops on the top-right corner (1100 ms), the tile crossfades to the marked kana, then "か + ゛ = が · ka → ga". Eyebrow and button label come from the JSON. | stamped |
+| `mark_rows` | Rows `base → ? / result · rule`; counter n/N. Rule strings come from the JSON. | all rows revealed |
+| `mark_selector` | One tile and a 3-option `SegmentedControl` (Sin marca / Tenten ゛ / Maru ゜). Caption turns into "は ha · ば ba · ぱ pa" once both marks were tried. | tenten and maru tried |
+
+Extended activities:
+- `syllable_builder`: consonant buttons show their mark (゛ or ゜) under the letter and use the mark color when
+  selected; the result tile uses it too and shows its origin ("し + ゛"). Optional `consonantsLabel` replaces the
+  eyebrow and optional `irregular` (`{"zi": "message"}`) overrides the default warning. The warning depends on
+  the *naive* reading (consonant + vowel), via `SyllableReading.isIrregular`: zi, di and du warn, no other marked
+  pair does.
+- `script_toggle`: rows may be marked (`ga`…`go`); both tables are searched by `kanaFor`.
+- `word_reveal`: optional `mark` per word, shown under the script badge; `why` is now optional.
+- `quiz`: options are script names (Lesson 1) or `{id, label, glyph}`; optional `formula` is shown before the
+  explanation, `word` and `reading` are optional.
+- `SegmentedControl` (`lib/widgets/lesson/segmented_control.dart`) is shared by the script toggle and the mark
+  selector; it repaints the border on top so the selected fill never covers the rounded corners.
+
+## Summary card and the next step
+The summary no longer carries `next`, `continueLabel` or `continueTarget`. `LessonScreen` loads the route and
+`NextStep.after(route, lessonId)` (`lib/navigation/next_step.dart`) derives them:
+| Next step in the route | Line | Button |
+|---|---|---|
+| a lesson | "Siguiente en tu ruta: Lección N · title" | "Siguiente lección" |
+| a practice | "Siguiente en tu ruta: title" | "Ir a practicar" |
+| none (last step, or lesson not in the route) | no line | "Volver a la ruta" (pops to the route screen) |
+
+All four strings live in `NextStep`. Lessons are numbered by position among the lesson steps
+(`LearningRoute.displayTitle`); a test checks it matches each lesson's `number`.
 
 ## Adding an activity
 1. Widget in `lib/lesson/activities/` with a `fromData(Map, ActivityScope)` factory.

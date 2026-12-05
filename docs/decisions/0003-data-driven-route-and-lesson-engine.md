@@ -39,6 +39,18 @@ only generic UI chrome stays in widgets. Kana are referenced by romaji id and re
 **Content loading.** `ContentLoader` reads the JSON through an `AssetBundle` and is handed to the tree
 with a small `AppServices` `InheritedWidget`, so tests inject their own bundle.
 
+## Update 2026-12-04: Lesson 2
+The engine contract (beats, gate, after, hint, chip) did not change. What changed around it:
+- **Marked kana in the data layer.** `lib/data/kana.dart` gains `KanaMark` (glyph and name, no colors), `Kana.mark`
+  and `Kana.base`, the 25 marked kana per script and the lookups `kanaWithMark`, `markOfConsonant` and marked rows in
+  `kanaForSyllable`. Marked kana are found by position or by base + mark, because じ/ぢ and ず/づ share a romaji.
+  ぢ and づ reuse `ji.mp3` and `zu.mp3`.
+- **The summary derives the next step from the route** (`NextStep`, see `chat-lesson.md`) instead of naming it in
+  each lesson; the three strings per step type live in one place.
+- **Three new activities** (`stamp`, `mark_rows`, `mark_selector`) and extensions of `syllable_builder`,
+  `script_toggle`, `word_reveal` and `quiz`, all optional JSON fields, so Lesson 1 only lost its three summary fields.
+- `LessonScreen` now loads the route together with the lesson; a missing route is a load error.
+
 ## Alternatives considered
 - **Typed Dart constants** for route and lessons: no async loading, but every lesson needs a code
   change and review of Dart for what is really copy.

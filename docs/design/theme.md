@@ -15,6 +15,8 @@ Source of truth: `lib/theme/`. Never hardcode these in widgets.
 | `hiragana` / `katakana` | `#FF8FB8` / `#7CC8FF` | Syllabary colors |
 | `lesson` | = `n5` | Lesson cards on a route |
 | `practice` | `#3DD6B0` | Practice cards, correct answers, lesson summary |
+| `tenten` | `#A9B4FF` (= `n3`) | Tiles and buttons of kana with tenten ゛ (Lesson 2) |
+| `maru` | `#3DD6B0` (= `practice`) | Tiles and buttons of kana with maru ゜ (Lesson 2) |
 | `quizWrong` | `#B9B0E6` | Wrong quiz answer (same hex as `dividerDash`, different role) |
 | `emptyCellBorder` | `#CFC8F0` | Dashed border of empty table slots |
 | `dividerDash` | `#B9B0E6` | Dashed section divider |
@@ -47,3 +49,6 @@ Source of truth: `lib/theme/`. Never hardcode these in widgets.
 ## Notes
 - Text sits on colored surfaces in ink. White text is used only on ink pills and buttons.
 - Table cells clamp the text scale to 1.0 because their height is fixed at 52.
+
+## Marks
+`KanaMark` (in `lib/data/kana.dart`) holds the glyph and the Spanish name only. The color of a mark is mapped in `lib/theme/kana_mark_style.dart` (`KanaMark.color`: white / `tenten` / `maru`), so `lib/data` never imports colors.

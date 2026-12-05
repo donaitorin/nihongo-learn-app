@@ -3,6 +3,7 @@
 Newest first.
 
 ## Worklog
+- [2026-12-04 Lesson 2: Tenten y maru](worklog/2026-12-04-lesson-2-tenten-maru.md)
 - [2026-11-29 Android verification](worklog/2026-11-29-android-verification.md)
 - [2026-11-29 Chat message sounds](worklog/2026-11-29-chat-message-sounds.md)
 - [2026-11-29 Lesson 1 audio and layout fixes](worklog/2026-11-29-lesson-audio-and-layout.md)
