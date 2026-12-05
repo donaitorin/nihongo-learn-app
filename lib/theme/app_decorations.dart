@@ -18,6 +18,14 @@ abstract final class AppRadii {
   static const double bubbleTail = 6;
   static const double tile = 12;
   static const double chip = 22;
+
+  /// Practice quiz: prompt and result cards, the settings sheet top corners,
+  /// answer options, big buttons, and small tiles (menu actions, missed kana).
+  static const double practiceCard = 28;
+  static const double practiceFeedback = 26;
+  static const double optionTile = 20;
+  static const double bigButton = 18;
+  static const double practiceTile = 16;
 }
 
 abstract final class AppDecorations {
@@ -44,6 +52,19 @@ abstract final class AppDecorations {
 
   /// 3px ring in the accent color around a cell, no offset and no blur.
   static const ring = [BoxShadow(color: AppColors.accent, spreadRadius: 3)];
+
+  /// Hard shadow (0, 6) of the practice quiz's big cards and play button.
+  static const hardShadowLarge = [
+    BoxShadow(color: AppColors.ink, offset: Offset(0, 6)),
+  ];
+
+  /// Wider ring (4px) for the option or button that is playing a sound.
+  static const ringWide = [BoxShadow(color: AppColors.accent, spreadRadius: 4)];
+
+  /// Accent-colored hard shadow of the active "Confirmar" button.
+  static const accentShadowSmall = [
+    BoxShadow(color: AppColors.accent, offset: Offset(0, 4)),
+  ];
 
   /// The ink border alone, for `foregroundDecoration`. Children that fill or
   /// overflow a clipped card (tinted buttons, giant glyphs) would otherwise
