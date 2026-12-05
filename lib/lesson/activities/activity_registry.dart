@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 
 import 'activity_scope.dart';
+import 'mark_rows_activity.dart';
+import 'mark_selector_activity.dart';
 import 'merge_activity.dart';
 import 'quiz_activity.dart';
 import 'script_toggle_activity.dart';
+import 'stamp_activity.dart';
 import 'summary_activity.dart';
 import 'syllable_builder_activity.dart';
 import 'vowels_activity.dart';
@@ -21,5 +24,8 @@ final Map<String, ActivityBuilder> activityBuilders = {
   'script_toggle': ScriptToggleActivity.fromData,
   'word_reveal': WordRevealActivity.fromData,
   'quiz': QuizActivity.fromData,
+  'stamp': StampActivity.fromData,
+  'mark_rows': MarkRowsActivity.fromData,
+  'mark_selector': MarkSelectorActivity.fromData,
   'summary': SummaryActivity.fromData,
 };

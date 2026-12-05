@@ -10,6 +10,7 @@ import '../../theme/app_text.dart';
 import '../../widgets/lesson/activity_card.dart';
 import '../../widgets/lesson/kana_tile.dart';
 import '../../widgets/lesson/motion.dart';
+import '../../widgets/lesson/segmented_control.dart';
 import 'activity_scope.dart';
 
 /// The same row of sounds in hiragana or katakana, switched with a segmented
@@ -76,7 +77,19 @@ class _ScriptToggleActivityState extends State<ScriptToggleActivity> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          _Segmented(selected: _mode, onSelect: _select),
+          SegmentedControl<Syllabary>(
+            semanticsLabel: 'Elegí silabario',
+            selected: _mode,
+            onSelect: _select,
+            segments: [
+              for (final s in Syllabary.values)
+                Segment(
+                  value: s,
+                  label: '${s.japaneseName} ${s.title}',
+                  color: s.color,
+                ),
+            ],
+          ),
           // The key restarts the flip of every tile on each switch.
           Row(
             key: ValueKey(_mode),
@@ -103,71 +116,6 @@ class _ScriptToggleActivityState extends State<ScriptToggleActivity> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Segmented extends StatelessWidget {
-  const _Segmented({required this.selected, required this.onSelect});
-
-  final Syllabary selected;
-  final ValueChanged<Syllabary> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label: 'Elegí silabario',
-      child: Container(
-        // The border is painted again on top so the selected fill cannot cover
-        // its rounded corners.
-        foregroundDecoration: AppDecorations.borderOverlay(AppRadii.box),
-        decoration: BoxDecoration(
-          border: AppDecorations.inkBorder,
-          borderRadius: BorderRadius.circular(AppRadii.box),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Row(
-          children: [
-            for (final (i, s) in Syllabary.values.indexed) ...[
-              if (i > 0)
-                const SizedBox(
-                  width: AppDecorations.borderWidth,
-                  height: 44,
-                  child: ColoredBox(color: AppColors.ink),
-                ),
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: s == selected,
-                  label: '${s.japaneseName} ${s.title}',
-                  excludeSemantics: true,
-                  onTap: () => onSelect(s),
-                  child: Material(
-                    color: s == selected ? s.color : AppColors.white,
-                    child: InkWell(
-                      onTap: () => onSelect(s),
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 44),
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          '${s.japaneseName} ${s.title}',
-                          textAlign: TextAlign.center,
-                          style: AppText.body(14, weight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

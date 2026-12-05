@@ -50,4 +50,38 @@ extension LessonDriver on WidgetTester {
 
     await tapVisible(find.text('Hiragana').last);
   }
+
+  /// Plays Lesson 2 up to its summary card.
+  Future<void> playLesson2() async {
+    await reply('¿Qué marquitas?');
+
+    await tapVisible(find.text('Tocá para agregar ゛'));
+    await reply('¿Funciona con otros kana?');
+
+    for (final base in ['か', 'さ', 'た', 'は']) {
+      await tapVisible(
+        find.bySemanticsLabel('$base, tocá para ponerle tenten'),
+      );
+    }
+    await reply('¿Y la otra marquita?');
+
+    await tapVisible(find.text('Tenten ゛'));
+    await tapVisible(find.text('Maru ゜'));
+    await reply('¿Hay alguna que se lea raro?');
+
+    for (final v in ['a', 'i', 'u']) {
+      await tapVisible(inBuilder(v));
+    }
+    await reply('¿En katakana también?');
+
+    await tapVisible(find.text('カタカナ Katakana'));
+    await reply('¡Quiero ver palabras!');
+
+    for (final word in ['ごはん', 'かぜ', 'ぶた', 'パン']) {
+      await tapVisible(find.text(word));
+    }
+    await reply('¡Probame!');
+
+    await tapVisible(find.text('Maru'));
+  }
 }

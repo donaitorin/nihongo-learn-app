@@ -221,7 +221,9 @@ void main() {
     await pumpActivity(tester, 'summary');
     expect(find.text('Lo que aprendiste'), findsOneWidget);
     expect(find.text('Un carácter = una sílaba entera.'), findsOneWidget);
-    expect(find.text('Ir a practicar'), findsOneWidget);
+    // No route in this harness: the lesson counts as the last step.
+    expect(find.text('Volver a la ruta'), findsOneWidget);
+    expect(find.textContaining('Siguiente en tu ruta'), findsNothing);
     expect(find.text('Repetir'), findsOneWidget);
   });
 

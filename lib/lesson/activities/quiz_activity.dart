@@ -8,7 +8,22 @@ import '../../widgets/lesson/activity_card.dart';
 import '../../widgets/lesson/pop_in.dart';
 import 'activity_scope.dart';
 
-/// Pick the syllabary a word is written in. Gate: answered, right or wrong.
+/// One answer of the quiz: its id, label and the glyph shown on the right.
+class QuizOption {
+  const QuizOption({
+    required this.id,
+    required this.label,
+    required this.glyph,
+  });
+
+  final String id;
+  final String label;
+  final String glyph;
+}
+
+/// Multiple choice with one right answer. Options are either a script name
+/// (`"hiragana"`, label and glyph come from the syllabary) or an object
+/// `{id, label, glyph}`. Gate: answered, right or wrong.
 class QuizActivity extends StatefulWidget {
   const QuizActivity({
     super.key,
@@ -19,22 +34,21 @@ class QuizActivity extends StatefulWidget {
     required this.feedbackCorrect,
     required this.feedbackWrong,
     required this.explanation,
-    required this.word,
-    required this.reading,
     required this.onComplete,
+    this.formula,
+    this.word,
+    this.reading,
   });
 
   factory QuizActivity.fromData(
     Map<String, Object?> data,
     ActivityScope scope,
   ) {
-    Syllabary script(String name) => Syllabary.values.firstWhere(
-      (s) => s.name == name,
-      orElse: () => throw FormatException('Bad script "$name"'),
-    );
-    final options = data.strings('options').map(script).toList();
-    final correct = script(data.string('correct'));
-    if (!options.contains(correct)) {
+    final options = [
+      for (final o in data['options']! as List<Object?>) _option(o!),
+    ];
+    final correct = data.string('correct');
+    if (!options.any((o) => o.id == correct)) {
       throw const FormatException('The correct answer is not an option');
     }
     return QuizActivity(
@@ -45,21 +59,45 @@ class QuizActivity extends StatefulWidget {
       feedbackCorrect: data.string('feedbackCorrect'),
       feedbackWrong: data.string('feedbackWrong'),
       explanation: data.string('explanation'),
-      word: data.string('word'),
-      reading: data.string('reading'),
+      formula: data['formula'] as String?,
+      word: data['word'] as String?,
+      reading: data['reading'] as String?,
       onComplete: scope.onComplete,
     );
   }
 
+  static QuizOption _option(Object raw) {
+    if (raw is Map<String, Object?>) {
+      return QuizOption(
+        id: raw.string('id'),
+        label: raw.string('label'),
+        glyph: raw.string('glyph'),
+      );
+    }
+    final name = raw as String;
+    final script = Syllabary.values.firstWhere(
+      (s) => s.name == name,
+      orElse: () => throw FormatException('Bad script "$name"'),
+    );
+    return QuizOption(id: name, label: script.title, glyph: script.glyph);
+  }
+
   final String eyebrow;
   final String question;
-  final List<Syllabary> options;
-  final Syllabary correct;
+  final List<QuizOption> options;
+
+  /// Id of the right option.
+  final String correct;
   final String feedbackCorrect;
   final String feedbackWrong;
   final String explanation;
-  final String word;
-  final String reading;
+
+  /// Optional line shown before the explanation, e.g. "ひ + ゜ = ぴ".
+  final String? formula;
+
+  /// Optional example shown after the explanation, with its [reading].
+  final String? word;
+  final String? reading;
   final VoidCallback onComplete;
 
   @override
@@ -67,19 +105,19 @@ class QuizActivity extends StatefulWidget {
 }
 
 class _QuizActivityState extends State<QuizActivity> {
-  Syllabary? _picked;
+  String? _picked;
 
-  void _pick(Syllabary option) {
+  void _pick(QuizOption option) {
     if (_picked != null) return;
-    setState(() => _picked = option);
+    setState(() => _picked = option.id);
     widget.onComplete();
   }
 
-  Color _colorOf(Syllabary option) {
+  Color _colorOf(QuizOption option) {
     final picked = _picked;
     if (picked == null) return AppColors.white;
-    if (option == widget.correct) return AppColors.practice;
-    return option == picked ? AppColors.quizWrong : AppColors.white;
+    if (option.id == widget.correct) return AppColors.practice;
+    return option.id == picked ? AppColors.quizWrong : AppColors.white;
   }
 
   @override
@@ -120,18 +158,25 @@ class _QuizActivityState extends State<QuizActivity> {
                           : widget.feedbackWrong,
                       style: AppText.body(15, weight: FontWeight.w800),
                     ),
+                    if (widget.formula != null)
+                      Text(
+                        widget.formula!,
+                        style: AppText.kana(24).copyWith(height: 1.2),
+                      ),
                     Text(
                       widget.explanation,
                       style: AppText.body(13, height: 1.4),
                     ),
-                    Text(
-                      widget.word,
-                      style: AppText.kana(30).copyWith(height: 1.15),
-                    ),
-                    Text(
-                      widget.reading,
-                      style: AppText.body(12, weight: FontWeight.w800),
-                    ),
+                    if (widget.word != null)
+                      Text(
+                        widget.word!,
+                        style: AppText.kana(30).copyWith(height: 1.15),
+                      ),
+                    if (widget.reading != null)
+                      Text(
+                        widget.reading!,
+                        style: AppText.body(12, weight: FontWeight.w800),
+                      ),
                   ],
                 ),
               ),
@@ -149,7 +194,7 @@ class _OptionButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final Syllabary option;
+  final QuizOption option;
   final Color color;
   final VoidCallback onTap;
 
@@ -157,7 +202,7 @@ class _OptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: option.title,
+      label: option.label,
       excludeSemantics: true,
       onTap: onTap,
       child: Container(
@@ -179,7 +224,7 @@ class _OptionButton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      option.title,
+                      option.label,
                       style: AppText.body(16, weight: FontWeight.w800),
                     ),
                     Text(option.glyph, style: AppText.kana(22)),

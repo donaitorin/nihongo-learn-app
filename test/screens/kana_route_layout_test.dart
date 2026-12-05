@@ -35,8 +35,8 @@ void main() {
 
           final nodes = find.byType(RouteNode);
           final cards = find.byType(RouteStepCard);
-          expect(nodes, findsNWidgets(2));
-          expect(cards, findsNWidgets(2));
+          expect(nodes, findsNWidgets(3));
+          expect(cards, findsNWidgets(3));
 
           // The circle itself, not the column: the connector widens nothing.
           Rect circle(int i) {
@@ -49,9 +49,12 @@ void main() {
 
           final n1 = circle(0);
           final n2 = circle(1);
+          final n3 = circle(2);
           expect(n1.center.dx, closeTo(n2.center.dx, 0.01));
-          expect(n1.width, RouteNode.size);
-          expect(n2.width, RouteNode.size);
+          expect(n1.center.dx, closeTo(n3.center.dx, 0.01));
+          for (final n in [n1, n2, n3]) {
+            expect(n.width, RouteNode.size);
+          }
 
           // The circles start at the content's left edge, like "TU RUTA".
           final label = tester.getRect(find.text('TU RUTA'));
@@ -59,16 +62,23 @@ void main() {
 
           final c1 = tester.getRect(cards.at(0));
           final c2 = tester.getRect(cards.at(1));
-          expect(c1.left, closeTo(c2.left, 0.01));
-          expect(c1.right, closeTo(c2.right, 0.01));
+          final c3 = tester.getRect(cards.at(2));
+          for (final c in [c2, c3]) {
+            expect(c1.left, closeTo(c.left, 0.01));
+            expect(c1.right, closeTo(c.right, 0.01));
+          }
           expect(c1.left, greaterThan(n1.right));
 
-          // The connector spans from node 1 down to node 2 (same node column).
-          final col1 = tester.getRect(nodes.at(0));
-          final col2 = tester.getRect(nodes.at(1));
-          expect(col1.left, closeTo(col2.left, 0.01));
-          expect(col1.width, col2.width);
-          expect(col1.bottom, closeTo(col2.top, 0.01));
+          // The connectors span from node 1 to node 2 and from node 2 to
+          // node 3 (same node column); the last node has none.
+          final cols = [
+            for (var i = 0; i < 3; i++) tester.getRect(nodes.at(i)),
+          ];
+          for (var i = 0; i < 2; i++) {
+            expect(cols[i].left, closeTo(cols[i + 1].left, 0.01));
+            expect(cols[i].width, cols[i + 1].width);
+            expect(cols[i].bottom, closeTo(cols[i + 1].top, 0.01));
+          }
         },
       );
     }

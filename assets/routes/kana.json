@@ -13,6 +13,16 @@
       "target": "lesson:lesson_01"
     },
     {
+      "id": "lesson_02",
+      "type": "lesson",
+      "title": "Tenten y maru",
+      "subtitle": "Dos marcas que suman 25 sonidos nuevos",
+      "duration": "5 min",
+      "cta": "Empezar",
+      "glyph": "が",
+      "target": "lesson:lesson_02"
+    },
+    {
       "id": "practice_kana_tables",
       "type": "practice",
       "title": "Práctica de kana",

@@ -15,8 +15,9 @@ class RevealWord {
     required this.romaji,
     required this.es,
     required this.script,
-    required this.why,
+    this.why,
     this.audio,
+    this.mark,
   });
 
   factory RevealWord.fromJson(Map<String, Object?> json) => RevealWord(
@@ -27,18 +28,24 @@ class RevealWord {
       (s) => s.name == json.string('script'),
       orElse: () => throw FormatException('Bad script in "${json['jp']}"'),
     ),
-    why: json.string('why'),
+    why: json['why'] as String?,
     audio: json['audio'] as String?,
+    mark: json['mark'] as String?,
   );
 
   final String jp;
   final String romaji;
   final String es;
   final Syllabary script;
-  final String why;
+
+  /// Why the word is in this script. Optional: Lesson 2 shows the mark instead.
+  final String? why;
 
   /// Path of the pronunciation relative to `assets/`; null when there is none.
   final String? audio;
+
+  /// Optional note on the mark the word shows, e.g. "ご = こ + ゛".
+  final String? mark;
 }
 
 /// Cards that flip to show reading, meaning, script and reason.
@@ -136,7 +143,13 @@ class _WordCard extends StatelessWidget {
       onTap: onTap,
       hint: word.audio == null ? null : 'Tocá para escuchar',
       label: open
-          ? '${word.jp}, ${word.romaji}, ${word.es}, ${word.script.title}'
+          ? [
+              word.jp,
+              word.romaji,
+              word.es,
+              word.script.title,
+              ?word.mark,
+            ].join(', ')
           : '${word.jp}, tocá para ver',
       child: Container(
         constraints: const BoxConstraints(minHeight: 104),
@@ -233,7 +246,14 @@ class _Details extends StatelessWidget {
             ),
           ),
         ),
-        Text(word.why, textAlign: TextAlign.center, style: AppText.body(11)),
+        if (word.why != null)
+          Text(word.why!, textAlign: TextAlign.center, style: AppText.body(11)),
+        if (word.mark != null)
+          Text(
+            word.mark!,
+            textAlign: TextAlign.center,
+            style: AppText.kana(14),
+          ),
       ],
     );
   }

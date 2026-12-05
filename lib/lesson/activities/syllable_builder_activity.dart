@@ -6,6 +6,7 @@ import '../../models/syllabary.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_decorations.dart';
 import '../../theme/app_text.dart';
+import '../../theme/kana_mark_style.dart';
 import '../../widgets/lesson/activity_card.dart';
 import '../../widgets/lesson/bump.dart';
 import '../../widgets/lesson/kana_tile.dart';
@@ -22,6 +23,8 @@ class SyllableBuilderActivity extends StatefulWidget {
     required this.vowels,
     required this.required,
     required this.onComplete,
+    this.irregularNotes = const {},
+    this.consonantsLabel = defaultConsonantsLabel,
     this.onPlayKana,
   });
 
@@ -32,10 +35,25 @@ class SyllableBuilderActivity extends StatefulWidget {
     consonants: data.strings('consonants'),
     vowels: data.strings('vowels'),
     required: data.integer('required'),
+    irregularNotes: _notes(data['irregular']),
+    consonantsLabel:
+        data['consonantsLabel'] as String? ?? defaultConsonantsLabel,
     onComplete: scope.onComplete,
     onPlayKana: scope.onPlayKana,
   );
 
+  /// Optional `{naive reading: message}` that replaces the default warning,
+  /// e.g. `{"di": "¡Ojo! ぢ se lee «ji», igual que じ."}`.
+  static Map<String, String> _notes(Object? raw) => {
+    for (final e in ((raw as Map<String, Object?>?) ?? const {}).entries)
+      e.key: e.value! as String,
+  };
+
+  static const defaultConsonantsLabel = '1 · ELEGÍ UNA CONSONANTE';
+
+  /// Eyebrow over the consonant buttons.
+  final String consonantsLabel;
+  final Map<String, String> irregularNotes;
   final List<String> consonants;
   final List<String> vowels;
   final int required;
@@ -73,6 +91,15 @@ class _SyllableBuilderActivityState extends State<SyllableBuilderActivity> {
     if (isNew && _built.length >= widget.required) widget.onComplete();
   }
 
+  // Plain consonants keep Lesson 1's lavender; marked ones use their mark.
+  Color _selectedColor(KanaMark mark) =>
+      mark == KanaMark.none ? AppColors.n3 : mark.color;
+
+  String _warning(SyllableReading reading) =>
+      widget.irregularNotes[reading.naive] ??
+      '¡Ojo! No se dice «${reading.naive}», '
+          'se dice «${reading.kana.romaji}».';
+
   @override
   Widget build(BuildContext context) {
     return ActivityCard(
@@ -81,7 +108,7 @@ class _SyllableBuilderActivityState extends State<SyllableBuilderActivity> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          Text('1 · ELEGÍ UNA CONSONANTE', style: AppText.eyebrow()),
+          Text(widget.consonantsLabel, style: AppText.eyebrow()),
           Row(
             spacing: 4,
             children: [
@@ -89,7 +116,10 @@ class _SyllableBuilderActivityState extends State<SyllableBuilderActivity> {
                 Expanded(
                   child: _KeyButton(
                     label: c,
-                    color: c == _consonant ? AppColors.n3 : AppColors.white,
+                    mark: markOfConsonant(c),
+                    color: c == _consonant
+                        ? _selectedColor(markOfConsonant(c))
+                        : AppColors.white,
                     selected: c == _consonant,
                     onTap: () => _pickConsonant(c),
                   ),
@@ -130,8 +160,7 @@ class _SyllableBuilderActivityState extends State<SyllableBuilderActivity> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  '¡Ojo! No se dice «${_current!.naive}», '
-                  'se dice «${_current!.kana.romaji}».',
+                  _warning(_current!),
                   style: AppText.body(
                     12,
                     weight: FontWeight.w800,
@@ -171,9 +200,13 @@ class _KeyButton extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.selected,
+    this.mark = KanaMark.none,
   });
 
   final String label;
+
+  /// Shown under the label when the row carries one (゛ or ゜).
+  final KanaMark mark;
   final Color color;
   final VoidCallback onTap;
 
@@ -185,11 +218,11 @@ class _KeyButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      label: mark == KanaMark.none ? label : '$label, ${mark.title}',
       excludeSemantics: true,
       onTap: onTap,
       child: Container(
-        height: 44,
+        constraints: const BoxConstraints(minHeight: 44),
         decoration: AppDecorations.card(color: color, radius: AppRadii.tile),
         clipBehavior: Clip.antiAlias,
         child: Material(
@@ -197,9 +230,16 @@ class _KeyButton extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Center(
-              child: Text(
-                label,
-                style: AppText.body(18, weight: FontWeight.w800),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, style: AppText.body(18, weight: FontWeight.w800)),
+                  if (mark != KanaMark.none)
+                    Text(
+                      mark.glyph,
+                      style: AppText.kana(13).copyWith(height: 1),
+                    ),
+                ],
               ),
             ),
           ),
@@ -254,22 +294,38 @@ class _ResultPanel extends StatelessWidget {
                   Bump(
                     key: ValueKey('result-$pick'),
                     duration: motionDuration(context, 400),
-                    child: SizedBox(
-                      width: 72,
-                      child: KanaTile(
-                        char: reading.kana.char,
-                        color: AppColors.hiragana,
-                        height: 76,
-                        kanaSize: 38,
-                        radius: 16,
-                        semanticsLabel: reading.kana.semanticsLabel,
-                        semanticsHint: 'Tocá para escuchar',
-                        onTap: onTap,
-                        footer: Text(
-                          reading.kana.romaji,
-                          style: AppText.body(13, weight: FontWeight.w800),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        SizedBox(
+                          width: 72,
+                          child: KanaTile(
+                            char: reading.kana.char,
+                            color: reading.kana.mark == KanaMark.none
+                                ? AppColors.hiragana
+                                : reading.kana.mark.color,
+                            height: 76,
+                            kanaSize: 38,
+                            radius: 16,
+                            semanticsLabel: reading.kana.semanticsLabel,
+                            semanticsHint: 'Tocá para escuchar',
+                            onTap: onTap,
+                            footer: Text(
+                              reading.kana.romaji,
+                              style: AppText.body(13, weight: FontWeight.w800),
+                            ),
+                          ),
                         ),
-                      ),
+                        if (reading.kana.base != null)
+                          ExcludeSemantics(
+                            child: Text(
+                              '${reading.kana.base!.char} + '
+                              '${reading.kana.mark.glyph}',
+                              style: AppText.kana(14).copyWith(height: 1),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],

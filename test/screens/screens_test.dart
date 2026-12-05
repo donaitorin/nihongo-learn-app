@@ -51,10 +51,11 @@ void main() {
       find.text('Seguí la ruta en orden: aprendé y practicá'),
       findsOneWidget,
     );
-    expect(find.text('0 de 2'), findsOneWidget);
+    expect(find.text('0 de 3'), findsOneWidget);
     expect(find.text('¿Qué son los kana?'), findsOneWidget);
     expect(find.text('Práctica de kana'), findsOneWidget);
-    expect(find.text('LECCIÓN'), findsOneWidget);
+    expect(find.text('Tenten y maru'), findsOneWidget);
+    expect(find.text('LECCIÓN'), findsNWidgets(2));
     expect(find.text('PRÁCTICA'), findsOneWidget);
   });
 
@@ -100,7 +101,8 @@ void main() {
   });
 
   testWidgets(
-    'Home → route → Lesson 1 → Ir a practicar → Kana menu → back → route',
+    'Home → route → Lesson 1 → Siguiente lección → Lesson 2 → Ir a practicar '
+    '→ Kana menu → back → route',
     (tester) async {
       await useBigScreen(tester);
       disableAnimations(tester);
@@ -108,11 +110,23 @@ void main() {
       await tester.tap(find.text('Entrar a Kana'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Empezar'));
+      await tester.tap(find.text('Empezar').first);
       await tester.pumpAndSettle();
       expect(find.text('Lección 1 · ¿Qué son los kana?'), findsOneWidget);
 
       await tester.playLesson1();
+      expect(
+        find.text('Siguiente en tu ruta: Lección 2 · Tenten y maru'),
+        findsOneWidget,
+      );
+      await tester.tapVisible(find.text('Siguiente lección'));
+      expect(find.text('Lección 2 · Tenten y maru'), findsOneWidget);
+
+      await tester.playLesson2();
+      expect(
+        find.text('Siguiente en tu ruta: Práctica de kana'),
+        findsOneWidget,
+      );
       await tester.tapVisible(find.text('Ir a practicar'));
       expect(find.text('Elegí qué silabario querés practicar'), findsOneWidget);
 
@@ -131,7 +145,7 @@ void main() {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Entrar a Kana'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Empezar'));
+    await tester.tap(find.text('Empezar').first);
     await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Salir de la lección'));
@@ -206,10 +220,26 @@ void main() {
         );
         await tester.tap(find.text('Entrar a Kana'));
         await tester.pumpAndSettle();
-        await tester.tapVisible(find.text('Empezar'));
+        await tester.tapVisible(find.text('Empezar').first);
         expect(tester.takeException(), isNull);
 
         await tester.playLesson1();
+        expect(find.text('Siguiente lección'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Lesson 2 from the route, on a fresh app, at the same text scale.
+        await tester.pumpWidget(
+          NihongoApp(
+            key: UniqueKey(),
+            contentLoader: testContentLoader,
+            audioService: FakeAudioService(),
+          ),
+        );
+        await tester.tap(find.text('Entrar a Kana'));
+        await tester.pumpAndSettle();
+        await tester.tapVisible(find.text('Empezar').at(1));
+        expect(find.text('Lección 2 · Tenten y maru'), findsOneWidget);
+        await tester.playLesson2();
         expect(find.text('Ir a practicar'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },

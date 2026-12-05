@@ -1,0 +1,164 @@
+{
+  "id": "lesson_02",
+  "number": 2,
+  "title": "Tenten y maru",
+  "guide": { "name": "Tomo", "glyph": "友" },
+  "beats": [
+    {
+      "chip": "¿Qué marquitas?",
+      "msgs": [
+        { "type": "text", "text": "¡Volviste! En la lección 1 conociste los 46 sonidos básicos." },
+        { "type": "text", "text": "Hoy te muestro un truco: con dos marquitas, muchos de esos kana pasan a sonar distinto." }
+      ]
+    },
+    {
+      "gate": "stamp",
+      "hint": "Ponele tenten a か",
+      "chip": "¿Funciona con otros kana?",
+      "msgs": [
+        { "type": "text", "text": "La primera es el tenten: dos rayitas arriba a la derecha (゛). Probá ponérselo a か:" },
+        { "type": "activity", "activity": "stamp", "data": {
+          "eyebrow": "PONELE TENTEN",
+          "base": "ka",
+          "mark": "tenten",
+          "button": "Tocá para agregar ゛"
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "か (ka) pasó a ser が (ga). El sonido se vuelve más «vibrante»." },
+        { "type": "text", "text": "Probalo: poné la mano en la garganta y decí «ka» y después «ga». Con la g vas a sentir que vibra." }
+      ]
+    },
+    {
+      "gate": "mark_rows",
+      "hint": "Tocá las 4 filas",
+      "chip": "¿Y la otra marquita?",
+      "msgs": [
+        { "type": "text", "text": "El tenten va en cuatro filas: las de la k, la s, la t y la h. Tocá cada una:" },
+        { "type": "activity", "activity": "mark_rows", "data": {
+          "title": "LAS 4 FILAS CON TENTEN",
+          "rows": [
+            { "base": "ka", "mark": "tenten", "rule": "k → g" },
+            { "base": "sa", "mark": "tenten", "rule": "s → z" },
+            { "base": "ta", "mark": "tenten", "rule": "t → d" },
+            { "base": "ha", "mark": "tenten", "rule": "h → b" }
+          ]
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "Fijate la última: la h no pasa a otra h, pasa a b. Es la que más sorprende." },
+        { "type": "text", "text": "A estos sonidos con tenten se les llama dakuon (濁音), «sonidos sonoros»." }
+      ]
+    },
+    {
+      "gate": "mark_selector",
+      "hint": "Probá las dos marcas en は",
+      "chip": "¿Hay alguna que se lea raro?",
+      "msgs": [
+        { "type": "text", "text": "La segunda es el maru: un circulito (゜). Va solo en la fila de la h, y la convierte en p. Probá las dos marcas:" },
+        { "type": "activity", "activity": "mark_selector", "data": {
+          "eyebrow": "LA FILA DE LA H",
+          "base": "ha",
+          "caption": "Probá las dos marcas"
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "Así, la fila de la h tiene tres versiones: ha, ba y pa. A los sonidos con maru se les dice handakuon (半濁音)." }
+      ]
+    },
+    {
+      "gate": "syllable_builder",
+      "hint": "Armá 3 sílabas",
+      "chip": "¿En katakana también?",
+      "msgs": [
+        { "type": "text", "text": "Un par, sí. Elegí una fila con marca, sumale una vocal y descubrilas:" },
+        { "type": "activity", "activity": "syllable_builder", "data": {
+          "consonantsLabel": "1 · ELEGÍ UNA FILA CON MARCA",
+          "consonants": ["g", "z", "d", "b", "p"],
+          "vowels": ["a", "i", "u", "e", "o"],
+          "required": 3,
+          "irregular": {
+            "zi": "¡Ojo! No se dice «zi», se dice «ji».",
+            "di": "¡Ojo! ぢ se lee «ji», igual que じ.",
+            "du": "¡Ojo! づ se lee «zu», igual que ず."
+          }
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "じ y ぢ suenan igual (ji), y ず y づ también (zu). Casi siempre vas a ver じ y ず: ぢ y づ aparecen en muy pocas palabras." },
+        { "type": "text", "text": "En total son 20 sonidos con tenten y 5 con maru. ¡25 nuevos!" }
+      ]
+    },
+    {
+      "gate": "script_toggle",
+      "hint": "Cambiá de silabario",
+      "chip": "¡Quiero ver palabras!",
+      "msgs": [
+        { "type": "text", "text": "¡Sí! Las marcas funcionan igual en los dos silabarios. Cambiá y fijate:" },
+        { "type": "activity", "activity": "script_toggle", "data": {
+          "row": ["ga", "gi", "gu", "ge", "go"],
+          "caption": "Tocá Katakana",
+          "doneCaption": "Las marcas funcionan igual en los dos"
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "Misma marca, mismo sonido. Lo que aprendiste hoy vale doble." }
+      ]
+    },
+    {
+      "gate": "word_reveal",
+      "hint": "Tocá las 4 palabras",
+      "chip": "¡Probame!",
+      "msgs": [
+        { "type": "text", "text": "Buscá la marca en cada palabra:" },
+        { "type": "activity", "activity": "word_reveal", "data": {
+          "words": [
+            { "jp": "ごはん", "romaji": "gohan", "es": "comida", "script": "hiragana", "mark": "ご = こ + ゛", "audio": "audio/words/gohan.mp3" },
+            { "jp": "かぜ", "romaji": "kaze", "es": "viento", "script": "hiragana", "mark": "ぜ = せ + ゛", "audio": "audio/words/kaze.mp3" },
+            { "jp": "ぶた", "romaji": "buta", "es": "cerdo", "script": "hiragana", "mark": "ぶ = ふ + ゛", "audio": "audio/words/buta.mp3" },
+            { "jp": "パン", "romaji": "pan", "es": "pan", "script": "katakana", "mark": "パ = ハ + ゜", "audio": "audio/words/pan.mp3" }
+          ]
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "パン viene del portugués «pão»: por eso va en katakana." },
+        { "type": "text", "text": "¿Te acordás de ピザ, de la lección 1? Tiene las dos marcas: ピ con maru y ザ con tenten." }
+      ]
+    },
+    {
+      "gate": "quiz",
+      "hint": "Elegí una respuesta",
+      "msgs": [
+        { "type": "text", "text": "Última pregunta:" },
+        { "type": "activity", "activity": "quiz", "data": {
+          "eyebrow": "PROBÁ LO QUE APRENDISTE",
+          "question": "¿Qué marca le falta a ひ para que suene «pi»?",
+          "options": [
+            { "id": "tenten", "label": "Tenten", "glyph": "゛" },
+            { "id": "maru", "label": "Maru", "glyph": "゜" }
+          ],
+          "correct": "maru",
+          "feedbackCorrect": "¡Bien! Lleva maru.",
+          "feedbackWrong": "Casi: lleva maru.",
+          "formula": "ひ + ゜ = ぴ",
+          "explanation": "Se lee «pi». Con tenten sería び (bi)."
+        } }
+      ],
+      "after": [
+        { "type": "text", "text": "¡Terminaste la lección 2! Ya conocés 71 sonidos: los 46 básicos y 25 con marca." },
+        { "type": "activity", "activity": "summary", "data": {
+          "glyph": "済",
+          "eyebrow": "LECCIÓN 2 COMPLETADA",
+          "title": "Lo que aprendiste",
+          "takeaways": [
+            "Tenten ゛: k→g, s→z, t→d, h→b.",
+            "Maru ゜: solo en la fila de la h, h→p.",
+            "じ y ぢ se leen ji; ず y づ se leen zu.",
+            "25 sonidos nuevos, iguales en hiragana y katakana."
+          ],
+          "restartLabel": "Repetir"
+        } }
+      ]
+    }
+  ]
+}
