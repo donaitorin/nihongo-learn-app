@@ -41,8 +41,12 @@ or more, otherwise "¡Seguí practicando!".
 
 ### Sounds
 Confirm plays the tone, then the answer's pronunciation after `answerPronunciationDelay` (500 ms, provisional).
-Every way out of a question cuts the pending pronunciation and any tone (see ADR 0004). The listening prompt
-autoplays when a question appears, and the button pulses while it sounds. The ring of a sounding option, of the
+Every way out of a question cuts the pending pronunciation, any tone and a waiting autoplay (see ADR 0004).
+The listening prompt autoplays `UiSoundConfig.listeningAutoplayDelay` (700 ms) after a new question appears
+(entering, Siguiente, Repasar errores, Otra ronda, Aplicar), so the learner is looking at the question first.
+The delay is audio pacing: reduced motion does not shorten it. The replay button plays at once and drops a
+waiting autoplay, so the sound never plays twice. The button pulses from when the sound starts, not during the
+wait. Reading mode has no autoplay. The ring of a sounding option, of the
 replay button and of a missed-kana tile follows the real length of the sound.
 
 ### Settings sheet

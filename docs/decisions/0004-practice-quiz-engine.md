@@ -50,4 +50,5 @@ sounding; it runs before the next question (whose sound may autoplay) and on lea
   result), the replay button, the close button, and the system back button or iOS swipe. The last three go
   through `PopScope`, which fires as the route *starts* to leave, before `dispose` (which waits for the
   transition and would let the delayed pronunciation play during it).
-- In listening, a question's prompt autoplays only after that `stop()`.
+- In listening, a question's prompt autoplays only after that `stop()` and after
+  `UiSoundConfig.listeningAutoplayDelay`; the same cancellation points drop a waiting autoplay.
