@@ -43,7 +43,7 @@ class MarkToggleCard extends StatelessWidget {
               children: [
                 for (final mark in _toggles)
                   Expanded(
-                    child: _MarkToggle(
+                    child: MarkToggleButton(
                       mark: mark,
                       sample: kanaMarkSample(syllabary, mark),
                       on: marks.isOn(mark),
@@ -77,25 +77,37 @@ class MarkToggleCard extends StatelessWidget {
   }
 }
 
-class _MarkToggle extends StatelessWidget {
-  const _MarkToggle({
+/// One mark toggle: off is white with a hard shadow and a plus, on is the
+/// mark color, pressed down, with a check. Shared by the practice tables and
+/// the practice settings sheet.
+class MarkToggleButton extends StatelessWidget {
+  const MarkToggleButton({
+    super.key,
     required this.mark,
-    required this.sample,
     required this.on,
     required this.onTap,
+    this.sample,
+    this.onLabel = 'activado',
+    this.offLabel = 'desactivado',
   });
 
   final KanaMark mark;
-  final String sample;
   final bool on;
   final VoidCallback onTap;
+
+  /// A few kana the mark makes, under the title; none hides the line.
+  final String? sample;
+
+  /// Spoken state: "Tenten, activado" by default.
+  final String onLabel;
+  final String offLabel;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       toggled: on,
-      label: '${mark.title}, ${on ? 'activado' : 'desactivado'}',
+      label: '${mark.title}, ${on ? onLabel : offLabel}',
       excludeSemantics: true,
       onTap: onTap,
       child: AnimatedContainer(
@@ -137,13 +149,15 @@ class _MarkToggle extends StatelessWidget {
                   ),
                   Expanded(
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           mark.title,
                           style: AppText.body(14, weight: FontWeight.w800),
                         ),
-                        Text(sample, style: AppText.kana(13)),
+                        if (sample != null)
+                          Text(sample!, style: AppText.kana(13)),
                       ],
                     ),
                   ),
