@@ -263,3 +263,66 @@ Kana? _syllableIn(List<Kana?> table, String consonant, int column) {
   }
   return null;
 }
+
+/// One row of a practice table: 5 slots (null for the empty ones) and the
+/// mark its kana carry, [KanaMark.none] for the gojūon rows.
+class KanaRow {
+  const KanaRow({required this.cells, required this.mark});
+
+  final List<Kana?> cells;
+  final KanaMark mark;
+
+  /// Stable id of the row, for keys: its first kana.
+  String get id => cells.whereType<Kana>().first.char;
+}
+
+/// The rows of a practice table, in display order: every gojūon row, each one
+/// followed by the marked rows made from it (が under か, ば and then ぱ under
+/// は) when [tenten] or [maru] ask for them. Marked rows are placed by the
+/// base kana they come from, so no row order lives outside this file.
+List<KanaRow> kanaTableRows(
+  Syllabary syllabary, {
+  bool tenten = false,
+  bool maru = false,
+}) {
+  final base = kanaTableFor(syllabary);
+  final marked = kanaMarkedTableFor(syllabary);
+  final rows = <KanaRow>[];
+  for (var r = 0; r * kanaTableColumns < base.length; r++) {
+    final cells = base.sublist(
+      r * kanaTableColumns,
+      (r + 1) * kanaTableColumns,
+    );
+    rows.add(KanaRow(cells: cells, mark: KanaMark.none));
+    final head = cells.first!.romaji;
+    for (var m = 0; m * kanaTableColumns < marked.length; m++) {
+      final markedCells = marked.sublist(
+        m * kanaTableColumns,
+        (m + 1) * kanaTableColumns,
+      );
+      final mark = markedCells.first.mark;
+      final wanted = mark == KanaMark.tenten ? tenten : maru;
+      if (wanted && markedCells.first.base!.romaji == head) {
+        rows.add(KanaRow(cells: markedCells, mark: mark));
+      }
+    }
+  }
+  return List.unmodifiable(rows);
+}
+
+/// Number of kana (non-empty slots) in [rows].
+int kanaRowsCount(Iterable<KanaRow> rows) =>
+    rows.fold(0, (sum, row) => sum + row.cells.whereType<Kana>().length);
+
+/// A short sample of what [mark] adds, e.g. "が ざ だ ば" for tenten and
+/// "ぱ ぴ ぷ ぺ ぽ" for maru, taken from the marked table.
+String kanaMarkSample(Syllabary syllabary, KanaMark mark) {
+  final marked = kanaMarkedTableFor(syllabary);
+  final rows = [
+    for (var r = 0; r * kanaTableColumns < marked.length; r++)
+      marked.sublist(r * kanaTableColumns, (r + 1) * kanaTableColumns),
+  ].where((row) => row.first.mark == mark);
+  return mark == KanaMark.maru
+      ? rows.first.map((k) => k.char).join(' ')
+      : rows.map((row) => row.first.char).join(' ');
+}

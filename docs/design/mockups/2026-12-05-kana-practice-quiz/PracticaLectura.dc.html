@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Práctica de lectura</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Klee+One:wght@600&amp;family=M+PLUS+Rounded+1c:wght@400;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1B1537}a:hover{color:#4C3FB0}
+@keyframes pq-shake{0%,100%{transform:translate(0,4px)}20%{transform:translate(-6px,4px)}40%{transform:translate(6px,4px)}60%{transform:translate(-4px,4px)}80%{transform:translate(4px,4px)}}
+@keyframes pq-bump{0%{transform:translateY(4px) scale(1)}50%{transform:translateY(4px) scale(1.06)}100%{transform:translateY(4px) scale(1)}}
+@keyframes pq-up{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes pq-fade{0%{opacity:0}100%{opacity:1}}
+@keyframes pq-in{0%{opacity:0;transform:scale(.85)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes pq-pulse{0%{box-shadow:0 6px 0 #1B1537,0 0 0 0 rgba(255,122,89,.65)}100%{box-shadow:0 6px 0 #1B1537,0 0 0 24px rgba(255,122,89,0)}}
+.pq-shake{animation:pq-shake .45s ease-out both}
+.pq-bump{animation:pq-bump .4s ease-out both}
+.pq-up{animation:pq-up .3s cubic-bezier(.2,.9,.3,1.1) both}
+.pq-fade{animation:pq-fade .2s ease-out both}
+.pq-in{animation:pq-in .35s cubic-bezier(.2,.9,.3,1.2) both}
+.pq-playing{animation:pq-pulse .9s ease-out infinite}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F0FF; font-family: 'M PLUS Rounded 1c', sans-serif; color: #1B1537; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+  <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+    <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 0 18px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <a href="Kana.dc.html" aria-label="Salir de la práctica" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #1B1537">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </a>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #4C3FB0">{{kicker}}</span>
+          <h1 style="margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.1">Hiragana</h1>
+        </div>
+        <button onClick="{{openSheet}}" aria-label="Ajustes de práctica" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; color: #1B1537; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+        </button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div role="progressbar" aria-label="Progreso de la ronda" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuenow="{{answered}}" style="flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 2px solid #1B1537; background: #FFFFFF; overflow: hidden">
+          <div style="height: 100%; width: {{progressPct}}; background: #FFC53D; transition: width .3s ease"></div>
+        </div>
+        <span style="font-size: 13px; font-weight: 800; min-width: 44px; text-align: right">{{position}}</span>
+        <span aria-label="Correctas: {{score}}" style="display: flex; align-items: center; gap: 4px; background: #3DD6B0; border: 2px solid #1B1537; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 800">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+          {{score}}
+        </span>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 0 18px">
+      <div style="height: 250px; flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 28px; box-shadow: 0 6px 0 #1B1537; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
+        <span style="position: absolute; left: 16px; top: 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">{{promptLabel}}</span>
+        <sc-if value="{{isLectura}}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{promptKeyed}}" as="p" hint-placeholder-count="1">
+            <span class="pq-in" lang="ja" style="font-family: 'Klee One', serif; font-weight: 600; font-size: 150px; line-height: 1">{{p.k}}</span>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{isEscucha}}" hint-placeholder-val="{{ false }}">
+          <button class="{{promptCls}}" onClick="{{playPrompt}}" aria-label="Escuchar el sonido otra vez" style="width: 124px; height: 124px; border-radius: 62px; border: 2px solid #1B1537; background: #FF7A59; box-shadow: 0 6px 0 #1B1537; color: #1B1537; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+            <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+          </button>
+          <span style="font-size: 13px; font-weight: 800; color: #4C3FB0">Tocá para escuchar otra vez</span>
+        </sc-if>
+      </div>
+
+      <div role="radiogroup" aria-label="Opciones" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{options}}" as="o" hint-placeholder-count="4">
+          <button class="{{o.cls}}" role="radio" aria-checked="{{o.checked}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="height: 88px; position: relative; border-radius: 20px; border: 2px solid #1B1537; background: {{o.bg}}; box-shadow: {{o.shadow}}; transform: {{o.shift}}; transition: background .15s, transform .12s, box-shadow .12s; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; padding: 0 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px">
+            <sc-if value="{{o.isText}}" hint-placeholder-val="{{ true }}">
+              <span lang="{{o.lang}}" style="font-family: {{o.textFont}}; font-size: {{o.textSize}}; font-weight: {{o.textWeight}}; line-height: 1">{{o.label}}</span>
+            </sc-if>
+            <sc-if value="{{o.isAudio}}" hint-placeholder-val="{{ false }}">
+              <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B1537" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+              </span>
+              <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15">
+                <span style="font-size: 16px; font-weight: 800">Opción {{o.num}}</span>
+                <sc-if value="{{o.reveal}}" hint-placeholder-val="{{ false }}">
+                  <span class="pq-in" style="font-size: 14px; font-weight: 800">{{o.revealText}}</span>
+                </sc-if>
+              </span>
+            </sc-if>
+            <sc-if value="{{o.showCheck}}" hint-placeholder-val="{{ false }}">
+              <span class="pq-in" aria-hidden="true" style="position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B1537" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
+              </span>
+            </sc-if>
+            <sc-if value="{{o.showX}}" hint-placeholder-val="{{ false }}">
+              <span class="pq-in" aria-hidden="true" style="position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1B1537" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{showAudioHint}}" hint-placeholder-val="{{ false }}">
+        <span style="text-align: center; font-size: 12px; font-weight: 700; color: #5B5478">Tocá cada opción para escucharla y elegila</span>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{notConfirmed}}" hint-placeholder-val="{{ true }}">
+      <div style="flex-shrink: 0; padding: 14px 18px 26px 18px">
+        <button onClick="{{confirm}}" disabled="{{noSel}}" style="width: 100%; height: 56px; border-radius: 18px; border: 2px {{confirmBorder}} #1B1537; background: {{confirmBg}}; color: {{confirmFg}}; box-shadow: {{confirmShadow}}; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 17px; cursor: pointer">{{confirmLabel}}</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{confirmed}}" hint-placeholder-val="{{ false }}">
+      <div class="pq-up" role="status" style="flex-shrink: 0; background: {{fbBg}}; border-top: 2px solid #1B1537; border-radius: 26px 26px 0 0; padding: 16px 18px 26px 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center">
+            <sc-if value="{{isCorrect}}" hint-placeholder-val="{{ true }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1537" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
+            </sc-if>
+            <sc-if value="{{isWrong}}" hint-placeholder-val="{{ false }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B1537" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </sc-if>
+          </span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-family: 'Dela Gothic One', sans-serif; font-size: 20px; line-height: 1.1">{{fbTitle}}</span>
+            <span style="font-size: 14px; font-weight: 800; line-height: 1.35">{{fbLine}}</span>
+            <sc-if value="{{hasFbSub}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.35">{{fbSub}}</span>
+            </sc-if>
+          </div>
+          <button onClick="{{playAnswer}}" aria-label="Escuchar la respuesta correcta" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; box-shadow: {{fbPlayRing}}; color: #1B1537; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+          </button>
+        </div>
+        <button onClick="{{next}}" style="width: 100%; height: 54px; border-radius: 18px; border: 2px solid #1B1537; background: #1B1537; color: #FFFFFF; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+          {{nextLabel}}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 18px 18px 26px 18px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <a href="Kana.dc.html" aria-label="Salir de la práctica" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #1B1537">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </a>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #4C3FB0">{{kicker}}</span>
+          <span style="font-family: 'Dela Gothic One', sans-serif; font-size: 22px; line-height: 1.1">Hiragana</span>
+        </div>
+      </div>
+
+      <div class="pq-in" style="background: #FFC53D; border: 2px solid #1B1537; border-radius: 28px; box-shadow: 0 6px 0 #1B1537; padding: 20px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px">
+        <div aria-hidden="true" style="position: absolute; right: -10px; top: -26px; font-family: 'Dela Gothic One', sans-serif; font-size: 130px; line-height: 1; color: #FFFFFF; opacity: 0.45">済</div>
+        <span style="position: relative; font-size: 12px; font-weight: 800; letter-spacing: 0.06em">RONDA TERMINADA</span>
+        <span style="position: relative; font-family: 'Dela Gothic One', sans-serif; font-size: 72px; line-height: 1.05">{{score}}/{{total}}</span>
+        <span style="position: relative; font-size: 18px; font-weight: 800">{{verdict}}</span>
+      </div>
+
+      <sc-if value="{{hasMissed}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="font-weight: 800; font-size: 13px; letter-spacing: 0.06em">PARA REPASAR</span>
+            <div style="flex: 1; height: 0; border-top: 2px dashed #B9B0E6"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{missedList}}" as="m" hint-placeholder-count="2">
+              <button onClick="{{m.play}}" aria-label="{{m.aria}}" style="height: 72px; border-radius: 16px; border: 2px solid #1B1537; background: #FF7A59; box-shadow: {{m.ring}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+                <span lang="ja" style="font-family: 'Klee One', serif; font-weight: 600; font-size: 30px; line-height: 1">{{m.k}}</span>
+                <span style="font-size: 12px; font-weight: 800">{{m.r}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; color: #5B5478">Tocá cada uno para escucharlo</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{noMissed}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 700; line-height: 1.4">No te equivocaste en ninguna. ¡Probá subir la dificultad en los ajustes!</p>
+      </sc-if>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+        <sc-if value="{{hasMissed}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{retryMissed}}" style="height: 54px; border-radius: 18px; border: 2px solid #1B1537; background: #1B1537; color: #FFFFFF; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer">Repasar errores ({{missedCount}})</button>
+        </sc-if>
+        <button onClick="{{again}}" style="height: 54px; border-radius: 18px; border: 2px solid #1B1537; background: #FFFFFF; box-shadow: 0 4px 0 #1B1537; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer">Otra ronda</button>
+        <a href="Kana.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #4C3FB0">Volver a Kana</a>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+    <div class="pq-fade" style="position: absolute; inset: 0; background: rgba(27, 21, 55, 0.5); display: flex; flex-direction: column; justify-content: flex-end">
+      <button onClick="{{closeSheet}}" aria-label="Cerrar ajustes sin aplicar" style="flex: 1; border: 0; background: transparent; padding: 0; cursor: pointer"></button>
+      <div class="pq-up" role="dialog" aria-modal="true" aria-labelledby="pq-sheet-title" style="background: #FFFFFF; border: 2px solid #1B1537; border-bottom: 0; border-radius: 28px 28px 0 0; padding: 18px 18px 26px 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <h2 id="pq-sheet-title" style="flex: 1; margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.1">Ajustes de práctica</h2>
+          <button onClick="{{closeSheet}}" aria-label="Cerrar" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; color: #1B1537; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">ORDEN DE LOS KANA</span>
+          <div role="radiogroup" aria-label="Orden de los kana" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #1B1537; border-radius: 14px; overflow: hidden">
+            <sc-for list="{{orderSeg}}" as="g" hint-placeholder-count="2">
+              <button role="radio" aria-checked="{{g.on}}" onClick="{{g.pick}}" style="height: 46px; border: 0; border-left: {{g.divider}}; background: {{g.bg}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; padding: 0; cursor: pointer">{{g.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">OPCIONES DE RESPUESTA</span>
+          <div role="radiogroup" aria-label="Opciones de respuesta" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #1B1537; border-radius: 14px; overflow: hidden">
+            <sc-for list="{{optSeg}}" as="g" hint-placeholder-count="2">
+              <button role="radio" aria-checked="{{g.on}}" onClick="{{g.pick}}" style="height: 46px; border: 0; border-left: {{g.divider}}; background: {{g.bg}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; padding: 0; cursor: pointer">{{g.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">INCLUIR ADEMÁS DE LOS BÁSICOS</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{markToggles}}" as="t" hint-placeholder-count="2">
+              <button onClick="{{t.toggle}}" aria-pressed="{{t.on}}" aria-label="{{t.aria}}" style="min-height: 50px; border-radius: 14px; border: 2px solid #1B1537; background: {{t.bg}}; box-shadow: {{t.shadow}}; transform: {{t.shift}}; transition: transform .12s, box-shadow .12s, background .2s; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; padding: 0 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left">
+                <span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Klee One', serif; font-weight: 600; font-size: 20px; line-height: 1">{{t.glyph}}</span>
+                <span style="flex: 1; font-weight: 800; font-size: 14px">{{t.label}}</span>
+                <sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+                </sc-if>
+                <sc-if value="{{t.off}}" hint-placeholder-val="{{ true }}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; color: #5B5478">{{poolCount}} kana en juego</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">PREGUNTAS POR RONDA</span>
+          <div role="radiogroup" aria-label="Preguntas por ronda" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid #1B1537; border-radius: 14px; overflow: hidden">
+            <sc-for list="{{countSeg}}" as="g" hint-placeholder-count="3">
+              <button role="radio" aria-checked="{{g.on}}" onClick="{{g.pick}}" style="height: 46px; border: 0; border-left: {{g.divider}}; background: {{g.bg}}; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 14px; padding: 0; cursor: pointer">{{g.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <span style="font-size: 12px; font-weight: 700; color: #5B5478">Al aplicar, la ronda empieza de nuevo.</span>
+        <button onClick="{{apply}}" style="height: 54px; border-radius: 18px; border: 2px solid #1B1537; background: #1B1537; color: #FFFFFF; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer">Aplicar</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.mode = 'lectura';
+    this.vista = 'pregunta';
+    const T = (set, ks, rs) => ks.map((k, i) => ({ k, r: rs[i], set }));
+    this.kana = [].concat(
+      T('basic', ['あ', 'い', 'う', 'え', 'お'], ['a', 'i', 'u', 'e', 'o']),
+      T('basic', ['か', 'き', 'く', 'け', 'こ'], ['ka', 'ki', 'ku', 'ke', 'ko']),
+      T('tenten', ['が', 'ぎ', 'ぐ', 'げ', 'ご'], ['ga', 'gi', 'gu', 'ge', 'go']),
+      T('basic', ['さ', 'し', 'す', 'せ', 'そ'], ['sa', 'shi', 'su', 'se', 'so']),
+      T('tenten', ['ざ', 'じ', 'ず', 'ぜ', 'ぞ'], ['za', 'ji', 'zu', 'ze', 'zo']),
+      T('basic', ['た', 'ち', 'つ', 'て', 'と'], ['ta', 'chi', 'tsu', 'te', 'to']),
+      T('tenten', ['だ', 'ぢ', 'づ', 'で', 'ど'], ['da', 'ji', 'zu', 'de', 'do']),
+      T('basic', ['な', 'に', 'ぬ', 'ね', 'の'], ['na', 'ni', 'nu', 'ne', 'no']),
+      T('basic', ['は', 'ひ', 'ふ', 'へ', 'ほ'], ['ha', 'hi', 'fu', 'he', 'ho']),
+      T('tenten', ['ば', 'び', 'ぶ', 'べ', 'ぼ'], ['ba', 'bi', 'bu', 'be', 'bo']),
+      T('maru', ['ぱ', 'ぴ', 'ぷ', 'ぺ', 'ぽ'], ['pa', 'pi', 'pu', 'pe', 'po']),
+      T('basic', ['ま', 'み', 'む', 'め', 'も'], ['ma', 'mi', 'mu', 'me', 'mo']),
+      T('basic', ['や', 'ゆ', 'よ'], ['ya', 'yu', 'yo']),
+      T('basic', ['ら', 'り', 'る', 'れ', 'ろ'], ['ra', 'ri', 'ru', 're', 'ro']),
+      T('basic', ['わ', 'を', 'ん'], ['wa', 'wo', 'n'])
+    );
+    this.byK = {};
+    this.kana.forEach((x) => { this.byK[x.k] = x; });
+    this.seed = 7;
+    const settings = { order: 'random', opt: this.mode === 'lectura' ? 'romaji' : 'kana', tenten: false, maru: false, count: 10 };
+    this.state = this.fromVista(this.vista, settings);
+  }
+  componentDidMount() {
+    if (this.mode === 'escucha' && this.vista === 'pregunta') this.play('prompt');
+  }
+  componentWillUnmount() { clearTimeout(this.playTimer); }
+  rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  shuffle(xs, rnd) {
+    const a = xs.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  sound(x) { return x.k === 'を' ? 'o' : x.r; }
+  pool(st) { return this.kana.filter((x) => x.set === 'basic' || (x.set === 'tenten' && st.tenten) || (x.set === 'maru' && st.maru)); }
+  question(ans, pool, rnd) {
+    const used = {};
+    used[this.sound(ans)] = true;
+    const d = [];
+    this.shuffle(pool, rnd).forEach((x) => {
+      if (d.length < 3 && !used[this.sound(x)]) { used[this.sound(x)] = true; d.push(x); }
+    });
+    return { ans, options: this.shuffle([ans].concat(d), rnd) };
+  }
+  build(st, seed, only) {
+    const rnd = this.rng(seed);
+    const pool = this.pool(st);
+    const base = only || pool;
+    const ordered = st.order === 'seq' ? base.slice() : this.shuffle(base, rnd);
+    const n = only || st.count === 'all' ? ordered.length : Math.min(st.count, ordered.length);
+    return ordered.slice(0, n).map((a) => this.question(a, pool, rnd));
+  }
+  fresh(st, questions) {
+    return { settings: st, draft: st, sheet: false, questions, q: 0, selected: null, confirmed: false, score: 0, missed: [], done: false, playing: null };
+  }
+  fromVista(v, st) {
+    const s = this.fresh(st, this.build(st, this.seed));
+    const Q = (k, ks) => ({ ans: this.byK[k], options: ks.map((x) => this.byK[x]) });
+    if (v === 'audio') {
+      s.settings = Object.assign({}, st, { opt: 'audio' });
+      s.draft = s.settings;
+      s.q = 1; s.score = 1;
+      s.questions[1] = Q('か', ['た', 'な', 'か', 'は']);
+      s.selected = 2; s.playing = 2;
+    }
+    if (v === 'incorrecta') {
+      s.q = 3; s.score = 2;
+      s.questions[3] = Q('ね', ['れ', 'ね', 'め', 'ぬ']);
+      s.selected = 0; s.confirmed = true; s.missed = [this.byK['ね']];
+    }
+    if (v === 'correcta') {
+      s.q = 5; s.score = 5;
+      s.questions[5] = Q('き', ['さ', 'き', 'ち', 'け']);
+      s.selected = 1; s.confirmed = true;
+    }
+    if (v === 'ajustes') {
+      s.sheet = true;
+      s.draft = Object.assign({}, st, { tenten: true });
+    }
+    if (v === 'resumen') {
+      s.done = true; s.score = 8; s.q = 9;
+      s.missed = [this.byK['ね'], this.byK['ぬ']];
+    }
+    return s;
+  }
+  play(key) {
+    clearTimeout(this.playTimer);
+    this.setState({ playing: key });
+    this.playTimer = setTimeout(() => this.setState({ playing: null }), 900);
+  }
+  renderVals() {
+    const s = this.state;
+    const lectura = this.mode === 'lectura';
+    const total = s.questions.length;
+    const cur = s.questions[Math.min(s.q, total - 1)];
+    const ans = cur.ans;
+    const optAudio = lectura && s.settings.opt === 'audio';
+    const optKana = !lectura && s.settings.opt === 'kana';
+    const sel = s.selected === null ? null : cur.options[s.selected];
+    const correctIndex = cur.options.findIndex((o) => this.sound(o) === this.sound(ans));
+    const isCorrect = s.confirmed && s.selected === correctIndex;
+    const ring = '0 0 0 4px #4C3FB0';
+
+    const options = cur.options.map((o, i) => {
+      const isSel = s.selected === i;
+      const isAns = i === correctIndex;
+      let bg = '#FFFFFF';
+      let shadow = '0 4px 0 #1B1537';
+      let shift = 'none';
+      let cls = '';
+      let state = '';
+      if (!s.confirmed && isSel) { bg = '#FFC53D'; shadow = '0 0 0 #1B1537'; shift = 'translateY(4px)'; state = ', seleccionada'; }
+      if (s.confirmed && isAns) { bg = '#3DD6B0'; shadow = '0 0 0 #1B1537'; shift = 'translateY(4px)'; cls = 'pq-bump'; state = ', correcta'; }
+      if (s.confirmed && isSel && !isAns) { bg = '#FF7A59'; shadow = '0 0 0 #1B1537'; shift = 'translateY(4px)'; cls = 'pq-shake'; state = ', tu respuesta, incorrecta'; }
+      const label = lectura ? o.r : (optKana ? o.k : o.r);
+      const base = optAudio ? ('Opción ' + (i + 1) + (s.confirmed ? ', ' + o.r : ', tocá para escuchar')) : label;
+      return {
+        label, num: i + 1,
+        isText: !optAudio, isAudio: optAudio,
+        lang: optKana ? 'ja' : 'es',
+        textFont: optKana ? "'Klee One', serif" : "'M PLUS Rounded 1c', sans-serif",
+        textSize: optKana ? '42px' : '28px',
+        textWeight: optKana ? '600' : '800',
+        reveal: optAudio && s.confirmed, revealText: o.r,
+        bg, cls, shift,
+        shadow: s.playing === i ? shadow + ', ' + ring : shadow,
+        checked: isSel ? 'true' : 'false',
+        showCheck: s.confirmed && isAns,
+        showX: s.confirmed && isSel && !isAns,
+        aria: base + state,
+        pick: () => {
+          if (this.state.confirmed) return;
+          this.setState({ selected: i });
+          if (optAudio) this.play(i);
+        }
+      };
+    });
+
+    let fbLine = '';
+    let fbSub = '';
+    if (lectura) {
+      fbLine = ans.k + ' se lee «' + ans.r + '».';
+      if (!isCorrect && sel) fbSub = optAudio ? 'La correcta era la opción ' + (correctIndex + 1) + '.' : 'Elegiste «' + sel.r + '».';
+    } else {
+      fbLine = 'Era «' + ans.r + '»: ' + ans.k + '.';
+      if (!isCorrect && sel) fbSub = 'Elegiste ' + (optKana ? sel.k + ' (' + sel.r + ')' : '«' + sel.r + '»') + '.';
+    }
+
+    const d = s.draft;
+    const seg = (items, curVal, key) => items.map((it, i) => ({
+      label: it.label,
+      on: curVal === it.v ? 'true' : 'false',
+      bg: curVal === it.v ? '#FFC53D' : '#FFFFFF',
+      divider: i === 0 ? '0' : '2px solid #1B1537',
+      pick: () => this.setState({ draft: Object.assign({}, this.state.draft, { [key]: it.v }) })
+    }));
+    const markToggle = (key, label, glyph, color) => {
+      const on = !!d[key];
+      return {
+        label, glyph, on, off: !on,
+        aria: label + (on ? ', incluido' : ', no incluido'),
+        bg: on ? color : '#FFFFFF',
+        shadow: on ? '0 0 0 #1B1537' : '0 3px 0 #1B1537',
+        shift: on ? 'translateY(3px)' : 'none',
+        toggle: () => this.setState({ draft: Object.assign({}, this.state.draft, { [key]: !on }) })
+      };
+    };
+
+    const answered = s.q + (s.confirmed ? 1 : 0);
+    const pct = total ? s.score / total : 0;
+    const missedCount = s.missed.length;
+
+    return {
+      kicker: lectura ? 'PRÁCTICA DE LECTURA' : 'PRÁCTICA DE ESCUCHA',
+      promptLabel: lectura ? '¿CÓMO SE LEE?' : '¿QUÉ ESCUCHASTE?',
+      isLectura: lectura, isEscucha: !lectura,
+      notDone: !s.done, done: s.done,
+      total, answered, score: s.score,
+      position: Math.min(s.q + 1, total) + ' / ' + total,
+      progressPct: (total ? (answered / total) * 100 : 0) + '%',
+      promptKeyed: [{ k: ans.k, key: s.q }],
+      promptCls: s.playing === 'prompt' ? 'pq-playing' : '',
+      playPrompt: () => this.play('prompt'),
+      options,
+      showAudioHint: optAudio && !s.confirmed,
+      notConfirmed: !s.confirmed, confirmed: s.confirmed,
+      noSel: s.selected === null,
+      confirmLabel: s.selected === null ? 'Elegí una opción' : 'Confirmar',
+      confirmBg: s.selected === null ? '#FFFFFF' : '#1B1537',
+      confirmFg: s.selected === null ? '#5B5478' : '#FFFFFF',
+      confirmBorder: s.selected === null ? 'dashed' : 'solid',
+      confirmShadow: s.selected === null ? 'none' : '0 4px 0 #4C3FB0',
+      confirm: () => {
+        if (s.selected === null || s.confirmed) return;
+        const ok = s.selected === correctIndex;
+        const known = s.missed.some((m) => m.k === ans.k);
+        this.setState({ confirmed: true, score: s.score + (ok ? 1 : 0), missed: ok || known ? s.missed : s.missed.concat(ans) });
+        this.play('fb');
+      },
+      isCorrect, isWrong: s.confirmed && !isCorrect,
+      fbBg: isCorrect ? '#3DD6B0' : '#FF7A59',
+      fbTitle: isCorrect ? '¡Bien!' : 'Casi.',
+      fbLine, fbSub, hasFbSub: fbSub !== '',
+      fbPlayRing: s.playing === 'fb' ? ring : 'none',
+      playAnswer: () => this.play('fb'),
+      nextLabel: s.q + 1 >= total ? 'Ver resultado' : 'Siguiente',
+      next: () => {
+        if (s.q + 1 >= total) { this.setState({ done: true, playing: null }); return; }
+        this.setState({ q: s.q + 1, selected: null, confirmed: false, playing: null });
+        if (!lectura) this.play('prompt');
+      },
+
+      verdict: pct >= 0.9 ? '¡Excelente!' : (pct >= 0.7 ? '¡Muy bien!' : '¡Seguí practicando!'),
+      hasMissed: missedCount > 0, noMissed: missedCount === 0, missedCount,
+      missedList: s.missed.map((m, i) => ({
+        k: m.k, r: m.r,
+        aria: m.k + ', ' + m.r + ', tocá para escuchar',
+        ring: s.playing === 'm' + i ? ring : 'none',
+        play: () => this.play('m' + i)
+      })),
+      retryMissed: () => {
+        this.seed++;
+        this.setState(this.fresh(s.settings, this.build(s.settings, this.seed, s.missed)));
+        if (!lectura) this.play('prompt');
+      },
+      again: () => {
+        this.seed++;
+        this.setState(this.fresh(s.settings, this.build(s.settings, this.seed)));
+        if (!lectura) this.play('prompt');
+      },
+
+      sheet: s.sheet,
+      openSheet: () => this.setState({ sheet: true, draft: s.settings }),
+      closeSheet: () => this.setState({ sheet: false, draft: s.settings }),
+      orderSeg: seg([{ v: 'seq', label: 'En orden' }, { v: 'random', label: 'Aleatorio' }], d.order, 'order'),
+      optSeg: lectura
+        ? seg([{ v: 'romaji', label: 'Romaji' }, { v: 'audio', label: 'Audio' }], d.opt, 'opt')
+        : seg([{ v: 'kana', label: 'Kana' }, { v: 'romaji', label: 'Romaji' }], d.opt, 'opt'),
+      markToggles: [markToggle('tenten', 'Tenten', '゛', '#A9B4FF'), markToggle('maru', 'Maru', '゜', '#3DD6B0')],
+      poolCount: this.pool(d).length,
+      countSeg: seg([{ v: 10, label: '10' }, { v: 20, label: '20' }, { v: 'all', label: 'Todas' }], d.count, 'count'),
+      apply: () => {
+        this.seed++;
+        const st = this.state.draft;
+        this.setState(this.fresh(st, this.build(st, this.seed)));
+        if (!lectura) this.play('prompt');
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

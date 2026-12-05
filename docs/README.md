@@ -3,6 +3,7 @@
 Newest first.
 
 ## Worklog
+- [2026-12-04 Tenten and maru in the practice tables](worklog/2026-12-04-practice-tables-marks.md)
 - [2026-12-04 Lesson 2: Tenten y maru](worklog/2026-12-04-lesson-2-tenten-maru.md)
 - [2026-11-29 Android verification](worklog/2026-11-29-android-verification.md)
 - [2026-11-29 Chat message sounds](worklog/2026-11-29-chat-message-sounds.md)
@@ -16,5 +17,6 @@ Newest first.
 - [0001 Audio library and audio file naming](decisions/0001-audio-library-and-naming.md)
 
 ## Design
+- [Practice tables](design/practice-tables.md)
 - [Chat lesson pattern](design/chat-lesson.md)
 - [Theme tokens](design/theme.md)

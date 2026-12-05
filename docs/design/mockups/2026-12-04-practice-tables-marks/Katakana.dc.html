@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tabla de katakana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Klee+One:wght@600&amp;family=M+PLUS+Rounded+1c:wght@400;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1B1537}a:hover{color:#4C3FB0}
+@keyframes kt-in{0%{opacity:0;transform:translateY(-8px) scale(.85)}70%{opacity:1;transform:translateY(1px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes kt-play{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+.kt-in{animation:kt-in .38s cubic-bezier(.2,.9,.3,1.2) both}
+.kt-play{animation:kt-play .35s ease-out both}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F0FF; font-family: 'M PLUS Rounded 1c', sans-serif; color: #1B1537; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px; min-height: 0; overflow-y: auto">
+
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="Kana.dc.html" aria-label="Volver a Kana" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #1B1537">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      </a>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+        <span style="font-size: 12px; font-weight: 800; color: #4C3FB0">カタカナ · {{count}} caracteres</span>
+        <h1 style="margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 26px; line-height: 1.05">Katakana</h1>
+      </div>
+      <div aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: {{accent}}; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center; font-family: 'Dela Gothic One', sans-serif; font-size: 22px">ア</div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 2px solid #1B1537; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #5B5478">MOSTRAR TAMBIÉN</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{toggles}}" as="t" hint-placeholder-count="2">
+          <button onClick="{{t.toggle}}" aria-pressed="{{t.on}}" aria-label="{{t.aria}}" style="min-height: 52px; border-radius: 14px; border: 2px solid #1B1537; background: {{t.bg}}; box-shadow: {{t.shadow}}; transform: {{t.shift}}; transition: transform .12s, box-shadow .12s, background .2s; color: #1B1537; font-family: 'M PLUS Rounded 1c', sans-serif; padding: 0 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left">
+            <span aria-hidden="true" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; border: 2px solid #1B1537; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Klee One', serif; font-weight: 600; font-size: 22px; line-height: 1">{{t.glyph}}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15">
+              <span style="font-weight: 800; font-size: 14px">{{t.label}}</span>
+              <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 13px">{{t.sample}}</span>
+            </span>
+            <sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+            </sc-if>
+            <sc-if value="{{t.off}}" hint-placeholder-val="{{ true }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #5B5478">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+        Tocá un carácter para escuchar cómo suena
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="55">
+        <sc-if value="{{c.filled}}" hint-placeholder-val="{{ true }}">
+          <button class="{{c.cls}}" onClick="{{c.play}}" aria-label="{{c.aria}}" style="height: 52px; border-radius: 14px; border: 2px solid #1B1537; background: {{c.bg}}; box-shadow: {{c.ring}}; color: #1B1537; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; cursor: pointer; font-family: 'M PLUS Rounded 1c', sans-serif; animation-delay: {{c.delay}}">
+            <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 27px; line-height: 1">{{c.k}}</span>
+            <span style="font-size: 11px; font-weight: 800; line-height: 1.1">{{c.r}}</span>
+          </button>
+        </sc-if>
+        <sc-if value="{{c.empty}}" hint-placeholder-val="{{ false }}">
+          <div aria-hidden="true" style="height: 52px; border-radius: 14px; border: 2px dashed #CFC8F0; box-sizing: border-box"></div>
+        </sc-if>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{showNote}}" hint-placeholder-val="{{ false }}">
+      <p class="kt-in" style="margin: 0; background: #FFFFFF; border: 2px solid #1B1537; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 700; line-height: 1.4"><span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 15px">ヂ</span> y <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 15px">ヅ</span> suenan igual que <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 15px">ジ</span> y <span style="font-family: 'Klee One', serif; font-weight: 600; font-size: 15px">ズ</span>.</p>
+    </sc-if>
+  </div>
+
+  <nav aria-label="Navegación principal" style="height: 74px; flex-shrink: 0; background: #FFFFFF; border-top: 2px solid #1B1537; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 12px 8px 12px">
+    <a href="Main.dc.html" style="text-decoration: none; color: #1B1537; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 800">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: #FFC53D; border: 2px solid #1B1537; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+      </span>
+      Inicio
+    </a>
+    <a href="#" style="text-decoration: none; color: #5B5478; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"></rect><path d="M8 3h11a2 2 0 0 1 2 2v13"></path></svg>
+      </span>
+      Repaso
+    </a>
+    <a href="#" style="text-decoration: none; color: #5B5478; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
+      </span>
+      Progreso
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#7CC8FF"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tenten: false, maru: false, playing: null, tick: 0 };
+    const R = (ks, rs) => ks.map((k, i) => ({ k, r: rs[i] }));
+    const V = ['a', 'i', 'u', 'e', 'o'];
+    this.rows = [
+      { mark: 'none', cells: R(['ア', 'イ', 'ウ', 'エ', 'オ'], V) },
+      { mark: 'none', cells: R(['カ', 'キ', 'ク', 'ケ', 'コ'], ['ka', 'ki', 'ku', 'ke', 'ko']) },
+      { mark: 'tenten', cells: R(['ガ', 'ギ', 'グ', 'ゲ', 'ゴ'], ['ga', 'gi', 'gu', 'ge', 'go']) },
+      { mark: 'none', cells: R(['サ', 'シ', 'ス', 'セ', 'ソ'], ['sa', 'shi', 'su', 'se', 'so']) },
+      { mark: 'tenten', cells: R(['ザ', 'ジ', 'ズ', 'ゼ', 'ゾ'], ['za', 'ji', 'zu', 'ze', 'zo']) },
+      { mark: 'none', cells: R(['タ', 'チ', 'ツ', 'テ', 'ト'], ['ta', 'chi', 'tsu', 'te', 'to']) },
+      { mark: 'tenten', cells: R(['ダ', 'ヂ', 'ヅ', 'デ', 'ド'], ['da', 'ji', 'zu', 'de', 'do']) },
+      { mark: 'none', cells: R(['ナ', 'ニ', 'ヌ', 'ネ', 'ノ'], ['na', 'ni', 'nu', 'ne', 'no']) },
+      { mark: 'none', cells: R(['ハ', 'ヒ', 'フ', 'ヘ', 'ホ'], ['ha', 'hi', 'fu', 'he', 'ho']) },
+      { mark: 'tenten', cells: R(['バ', 'ビ', 'ブ', 'ベ', 'ボ'], ['ba', 'bi', 'bu', 'be', 'bo']) },
+      { mark: 'maru', cells: R(['パ', 'ピ', 'プ', 'ペ', 'ポ'], ['pa', 'pi', 'pu', 'pe', 'po']) },
+      { mark: 'none', cells: R(['マ', 'ミ', 'ム', 'メ', 'モ'], ['ma', 'mi', 'mu', 'me', 'mo']) },
+      { mark: 'none', cells: R(['ヤ', '', 'ユ', '', 'ヨ'], ['ya', '', 'yu', '', 'yo']) },
+      { mark: 'none', cells: R(['ラ', 'リ', 'ル', 'レ', 'ロ'], ['ra', 'ri', 'ru', 're', 'ro']) },
+      { mark: 'none', cells: R(['ワ', '', '', '', 'ヲ'], ['wa', '', '', '', 'wo']) },
+      { mark: 'none', cells: R(['ン', '', '', '', ''], ['n', '', '', '', '']) }
+    ];
+    this.markColor = { tenten: '#A9B4FF', maru: '#3DD6B0' };
+  }
+  componentWillUnmount() { clearTimeout(this.playTimer); }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#7CC8FF';
+    const shown = this.rows.filter((row) => row.mark === 'none' || (row.mark === 'tenten' && s.tenten) || (row.mark === 'maru' && s.maru));
+    const cells = [];
+    let count = 0;
+    shown.forEach((row, ri) => {
+      row.cells.forEach((c, ci) => {
+        const id = ri + '-' + c.k;
+        const filled = c.k !== '';
+        if (filled) count++;
+        const marked = row.mark !== 'none';
+        cells.push({
+          k: c.k, r: c.r, filled, empty: !filled,
+          bg: marked ? this.markColor[row.mark] : (ci === 0 ? accent : '#FFFFFF'),
+          cls: marked ? 'kt-in' : (s.playing === c.k ? 'kt-play' : ''),
+          delay: marked ? (ci * 0.04) + 's' : '0s',
+          ring: s.playing === c.k ? '0 0 0 3px #4C3FB0' : 'none',
+          aria: c.k + ', ' + c.r + ', tocá para escuchar',
+          play: () => {
+            clearTimeout(this.playTimer);
+            this.setState({ playing: c.k, tick: s.tick + 1 });
+            this.playTimer = setTimeout(() => this.setState({ playing: null }), 700);
+          }
+        });
+      });
+    });
+    const toggle = (id, label, glyph, sample) => {
+      const on = s[id];
+      return {
+        label, glyph, sample, on, off: !on,
+        aria: label + (on ? ', activado' : ', desactivado'),
+        bg: on ? this.markColor[id] : '#FFFFFF',
+        shadow: on ? '0 0 0 #1B1537' : '0 3px 0 #1B1537',
+        shift: on ? 'translateY(3px)' : 'none',
+        toggle: () => this.setState({ [id]: !on })
+      };
+    };
+    return {
+      accent,
+      count,
+      cells,
+      showNote: s.tenten,
+      toggles: [
+        toggle('tenten', 'Tenten', '゛', 'ガ ザ ダ バ'),
+        toggle('maru', 'Maru', '゜', 'パ ピ プ ペ ポ')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

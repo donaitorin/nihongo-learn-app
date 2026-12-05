@@ -6,14 +6,16 @@ import 'services/app_services.dart';
 import 'services/audio_service.dart';
 import 'services/ui_sound_service.dart';
 import 'services/content_loader.dart';
+import 'services/table_marks.dart';
 import 'theme/app_theme.dart';
 
-class NihongoApp extends StatelessWidget {
+class NihongoApp extends StatefulWidget {
   const NihongoApp({
     super.key,
     this.contentLoader = const ContentLoader(),
     this.audioService,
     this.uiSoundService,
+    this.tableMarks,
   });
 
   final ContentLoader contentLoader;
@@ -24,12 +26,30 @@ class NihongoApp extends StatelessWidget {
   /// Defaults to [UiSoundService.instance]; tests pass a fake.
   final UiSoundService? uiSoundService;
 
+  /// Defaults to a new one owned by the app; tests may pass theirs.
+  final TableMarks? tableMarks;
+
+  @override
+  State<NihongoApp> createState() => _NihongoAppState();
+}
+
+class _NihongoAppState extends State<NihongoApp> {
+  // Owned here so both practice tables share it for the whole session.
+  late final TableMarks _tableMarks = widget.tableMarks ?? TableMarks();
+
+  @override
+  void dispose() {
+    if (widget.tableMarks == null) _tableMarks.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppServices(
-      contentLoader: contentLoader,
-      audioService: audioService ?? AudioService.instance,
-      uiSoundService: uiSoundService ?? UiSoundService.instance,
+      contentLoader: widget.contentLoader,
+      audioService: widget.audioService ?? AudioService.instance,
+      uiSoundService: widget.uiSoundService ?? UiSoundService.instance,
+      tableMarks: _tableMarks,
       child: MaterialApp(
         title: appName,
         debugShowCheckedModeBanner: false,

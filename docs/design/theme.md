@@ -31,7 +31,7 @@ Source of truth: `lib/theme/`. Never hardcode these in widgets.
 - Every card: solid 2px ink border. Featured cards add the hard shadow, offset (0, 5), no blur.
 - Radii: home Kana card 24, menu cards 26, level cards 20, boxes and buttons 14, route and summary
   cards 22, activity cards 20, chat bubbles 18 (tail corner 6), tiles 12, reply chip 22.
-- Shadows: `hardShadow` (0, 5), `hardShadowSmall` (0, 4) for activity cards, `hardShadowTiny` (0, 3) for
+- Shadows: `hardShadow` (0, 5), `hardShadowSmall` (0, 4) for activity cards, `ring` (3px, accent, no offset, no blur) for the tapped table cell, `hardShadowTiny` (0, 3) for
   the reply chip and word cards.
 
 - `AppDecorations.borderOverlay(radius)`: the ink border alone, used as `foregroundDecoration` on clipped

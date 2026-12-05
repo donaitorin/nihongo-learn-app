@@ -42,6 +42,9 @@ abstract final class AppDecorations {
     BoxShadow(color: AppColors.ink, offset: Offset(0, 3)),
   ];
 
+  /// 3px ring in the accent color around a cell, no offset and no blur.
+  static const ring = [BoxShadow(color: AppColors.accent, spreadRadius: 3)];
+
   /// The ink border alone, for `foregroundDecoration`. Children that fill or
   /// overflow a clipped card (tinted buttons, giant glyphs) would otherwise
   /// paint over the curved corners of a border drawn by [card].
