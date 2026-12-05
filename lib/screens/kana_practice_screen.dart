@@ -82,15 +82,12 @@ class _KanaPracticeScreenState extends State<KanaPracticeScreen> {
       audio: _audio,
     );
     _round = _engine.buildRound(widget.syllabary, widget.mode, _store.settings);
-    if (_listening) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _playPrompt();
-      });
-    }
+    if (_listening) _scheduleAutoplay();
   }
 
   @override
   void dispose() {
+    _autoplay?.cancel();
     _feedback.dispose();
     _ownSettings?.dispose();
     super.dispose();
@@ -109,19 +106,45 @@ class _KanaPracticeScreenState extends State<KanaPracticeScreen> {
     if (mounted && _playCount == mine) setState(() => _playing = null);
   }
 
-  void _playPrompt() => _play('prompt', _round.current.answer);
+  /// The replay button: plays now and drops an autoplay still waiting, so the
+  /// sound does not play twice.
+  void _playPrompt() {
+    _autoplay?.cancel();
+    _autoplay = null;
+    _play('prompt', _round.current.answer);
+  }
+
+  Timer? _autoplay;
+
+  /// Plays the prompt of a new question after [UiSoundConfig.listeningAutoplayDelay].
+  /// The pulse starts with the sound (in [_play]), not during the wait.
+  void _scheduleAutoplay() {
+    _autoplay?.cancel();
+    _autoplay = Timer(UiSoundConfig.listeningAutoplayDelay, () {
+      _autoplay = null;
+      _play('prompt', _round.current.answer);
+    });
+  }
+
+  /// Everything that leaves a question: the pending autoplay, the delayed
+  /// pronunciation and any answer tone.
+  void _stopPending() {
+    _autoplay?.cancel();
+    _autoplay = null;
+    _feedback.stop();
+  }
 
   // --- flow --------------------------------------------------------------
 
   /// Starts a question. Whatever the previous one left sounding is cut first,
   /// so no answer tone overlaps the autoplayed prompt.
   void _startQuestion() {
-    _feedback.stop();
+    _stopPending();
     setState(() {
       _selected = null;
       _playing = null;
     });
-    if (_listening) _playPrompt();
+    if (_listening) _scheduleAutoplay();
   }
 
   void _select(int i) {
@@ -143,7 +166,7 @@ class _KanaPracticeScreenState extends State<KanaPracticeScreen> {
 
   void _next() {
     if (_round.isFinished) {
-      _feedback.stop();
+      _stopPending();
       setState(() {
         _showResult = true;
         _playing = null;
@@ -156,7 +179,7 @@ class _KanaPracticeScreenState extends State<KanaPracticeScreen> {
 
   void _replayAnswer() {
     // The replay replaces the delayed pronunciation that may still be pending.
-    _feedback.stop();
+    _stopPending();
     _play('fb', _round.current.answer);
   }
 
@@ -199,7 +222,7 @@ class _KanaPracticeScreenState extends State<KanaPracticeScreen> {
       // Fires as soon as the route starts to leave (back button, iOS swipe or
       // the close button), before `dispose`, which waits for the transition.
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _feedback.stop();
+        if (didPop) _stopPending();
       },
       child: Scaffold(
         body: SafeArea(

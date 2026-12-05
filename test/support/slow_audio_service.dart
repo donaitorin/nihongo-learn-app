@@ -11,12 +11,15 @@ class SlowAudioService extends FakeAudioService {
 
   @override
   Future<void> play(String assetPath) {
-    _current?.complete();
+    finish();
     final completer = _current = Completer<void>();
     played.add(assetPath);
     log.add('play:$assetPath');
     return completer.future;
   }
 
-  void finish() => _current?.complete();
+  void finish() {
+    final c = _current;
+    if (c != null && !c.isCompleted) c.complete();
+  }
 }

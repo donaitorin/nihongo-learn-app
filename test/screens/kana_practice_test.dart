@@ -25,6 +25,7 @@ import '../support/lesson_driver.dart';
 import '../support/slow_audio_service.dart';
 
 const _delay = Duration(milliseconds: 500);
+const _autoplay = Duration(milliseconds: 700);
 
 class _Rig {
   _Rig(this.audio, this.ui, this.log, this.store, this.size);
@@ -49,6 +50,7 @@ void main() {
     bool animations = false,
     double inset = 0,
     FakeAudioService Function(List<String> log)? audioFor,
+    bool settle = true,
   }) async {
     tester.view.physicalSize = Size(width, 844) * 3;
     tester.view.devicePixelRatio = 3;
@@ -92,7 +94,12 @@ void main() {
       ),
     );
     await tester.tap(find.text('abrir'));
-    if (audioFor == null) {
+    if (!settle) {
+      // Timing tests: the screen's timers start at its first frame, so do not
+      // let settling the route transition use up part of the wait.
+      await tester.pump();
+      await tester.pump();
+    } else if (audioFor == null) {
       await tester.pumpAndSettle();
     } else {
       // A sound that never ends keeps the play button pulsing: no settling.
@@ -103,8 +110,7 @@ void main() {
     return _Rig(audio, ui, log, store, Size(width, 844));
   }
 
-  // Autoplay of the first listening prompt happens right after the first
-  // frame, so tests that care about it read the log from a fresh start.
+  // The first prompt autoplays after a delay; this helper waits it out.
   Future<_Rig> openListening(
     WidgetTester tester, {
     PracticeSettings settings = const PracticeSettings(),
@@ -116,6 +122,9 @@ void main() {
       settings: settings,
       animations: animations,
     );
+    // Let the autoplay of the first question go by, then start from a clean log.
+    await tester.pump(_autoplay);
+    rig.log.clear();
     return rig;
   }
 
@@ -140,6 +149,17 @@ void main() {
             .first,
       )
       .dx;
+
+  /// Answers the current question right and moves on, without settling, so
+  /// the fake clock only advances where the test says.
+  Future<void> quickNext(WidgetTester tester) async {
+    await tester.tap(find.byType(PracticeOptionTile).at(correctIndex(tester)));
+    await tester.pump();
+    await tester.tap(find.text('Confirmar'));
+    await tester.pump();
+    await tester.tap(find.text('Siguiente'));
+    await tester.pump();
+  }
 
   Future<void> pick(WidgetTester tester, int i) async {
     await tester.tap(find.byType(PracticeOptionTile).at(i));
@@ -416,7 +436,6 @@ void main() {
       'Siguiente in listening: no answer tone overlaps the autoplay',
       (tester) async {
         final rig = await openListening(tester);
-        // Right after the first frame the prompt of question 1 autoplayed.
         expect(rig.log, isEmpty, reason: 'cleared by open()');
         final first = prompt(tester).kana.audioPath;
         await pick(tester, correctIndex(tester));
@@ -428,6 +447,8 @@ void main() {
         await tester.tap(find.text('Siguiente'));
         await tester.pump();
         final second = prompt(tester).kana.audioPath;
+        expect(rig.log, ['correct', 'stop-tones'], reason: 'autoplay waits');
+        await tester.pump(_autoplay);
         expect(rig.log, ['correct', 'stop-tones', 'play:$second']);
 
         // The cancelled pronunciation never plays.
@@ -447,6 +468,7 @@ void main() {
       await tester.pump(_delay);
       await tester.tap(find.text('Siguiente'));
       await tester.pump();
+      await tester.pump(_autoplay);
       final second = prompt(tester).kana.audioPath;
       expect(rig.log, [
         'wrong',
@@ -456,7 +478,7 @@ void main() {
       ]);
     });
 
-    testWidgets('the first listening prompt autoplays when the screen opens', (
+    testWidgets('the first listening prompt autoplays after the delay', (
       tester,
     ) async {
       final log = <String>[];
@@ -478,7 +500,12 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.pump(_autoplay - const Duration(milliseconds: 1));
+      expect(log, isEmpty, reason: 'still waiting');
+      await tester.pump(const Duration(milliseconds: 1));
       expect(log, ['play:${prompt(tester).kana.audioPath}']);
+      await tester.pump(_autoplay * 3);
+      expect(log, hasLength(1), reason: 'plays once');
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -510,6 +537,185 @@ void main() {
         expect(rig.log.first, 'correct', reason: 'animations: $animations');
         expect(rig.log, hasLength(2));
       }
+    });
+  });
+
+  group('listening autoplay delay', () {
+    testWidgets('entering: nothing before the delay, one play after it', (
+      tester,
+    ) async {
+      final rig = await open(
+        tester,
+        mode: PracticeMode.listening,
+        settle: false,
+      );
+      await tester.pump(_autoplay - const Duration(milliseconds: 1));
+      expect(rig.log, isEmpty);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(rig.log, ['play:${prompt(tester).kana.audioPath}']);
+      await tester.pump(_autoplay * 3);
+      expect(rig.log, hasLength(1));
+    });
+
+    testWidgets('after Siguiente: one play after the delay', (tester) async {
+      final rig = await openListening(tester);
+      await quickNext(tester);
+      expect(rig.log, ['correct', 'stop-tones']);
+      await tester.pump(_autoplay - const Duration(milliseconds: 1));
+      expect(rig.log, ['correct', 'stop-tones']);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(rig.log.last, 'play:${prompt(tester).kana.audioPath}');
+      await tester.pump(_autoplay * 3);
+      expect(rig.log, hasLength(3));
+    });
+
+    testWidgets('the replay button plays at once and the autoplay does not '
+        'play afterwards', (tester) async {
+      final rig = await open(
+        tester,
+        mode: PracticeMode.listening,
+        settle: false,
+      );
+      final path = prompt(tester).kana.audioPath;
+      await tester.tap(find.byType(PlayPromptButton));
+      await tester.pump();
+      expect(rig.log, ['play:$path']);
+      await tester.pump(_autoplay * 3);
+      expect(rig.log, ['play:$path'], reason: 'played once, not twice');
+    });
+
+    testWidgets('tapping Siguiente during the wait cancels it', (tester) async {
+      final rig = await open(
+        tester,
+        mode: PracticeMode.listening,
+        settle: false,
+      );
+      // Answer quickly, before the first autoplay: it must never play.
+      await quickNext(tester);
+      await tester.pump(_autoplay);
+      final plays = rig.log.where((e) => e.startsWith('play:')).toList();
+      expect(plays, ['play:${prompt(tester).kana.audioPath}']);
+      // And again during the wait of the second question.
+      await quickNext(tester);
+      await quickNext(tester);
+      await tester.pump(_autoplay * 3);
+      expect(
+        rig.log.where((e) => e.startsWith('play:')).last,
+        'play:${prompt(tester).kana.audioPath}',
+      );
+      expect(rig.log.where((e) => e.startsWith('play:')), hasLength(2));
+    });
+
+    testWidgets('leaving during the wait cancels it', (tester) async {
+      final rig = await open(
+        tester,
+        mode: PracticeMode.listening,
+        settle: false,
+      );
+      await tester.pump(_autoplay ~/ 2);
+      await tester.tap(find.bySemanticsLabel('Salir de la práctica'));
+      await tester.pumpAndSettle();
+      await tester.pump(_autoplay * 3);
+      expect(rig.log.where((e) => e.startsWith('play:')), isEmpty);
+    });
+
+    testWidgets('the system back button cancels it as the route leaves', (
+      tester,
+    ) async {
+      final rig = await open(
+        tester,
+        mode: PracticeMode.listening,
+        animations: true,
+        settle: false,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(_autoplay * 3);
+      expect(rig.log.where((e) => e.startsWith('play:')), isEmpty);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the iOS swipe-back cancels it', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        // Settled first: the swipe only works once the push has finished.
+        final rig = await openListening(tester, animations: true);
+        await tester.tap(
+          find.byType(PracticeOptionTile).at(correctIndex(tester)),
+        );
+        await tester.pump();
+        await tester.tap(find.text('Confirmar'));
+        // Long enough for the panel to slide in, short of the pronunciation.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(find.text('Siguiente'));
+        await tester.pump();
+        // A new question's autoplay is now waiting.
+        await tester.dragFrom(const Offset(2, 400), const Offset(300, 0));
+        await tester.pump();
+        await tester.pump(_autoplay * 3);
+        expect(rig.log.where((e) => e.startsWith('play:')), isEmpty);
+        await tester.pumpAndSettle();
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('reduced motion does not shorten the wait', (tester) async {
+      // `open` runs with animations disabled by default.
+      final rig = await open(
+        tester,
+        mode: PracticeMode.listening,
+        settle: false,
+      );
+      await tester.pump(_autoplay ~/ 2);
+      expect(rig.log, isEmpty);
+      await tester.pump(_autoplay ~/ 2);
+      expect(rig.log, hasLength(1));
+    });
+
+    testWidgets('the pulse starts with the sound, not during the wait', (
+      tester,
+    ) async {
+      late SlowAudioService slow;
+      await open(
+        tester,
+        mode: PracticeMode.listening,
+        animations: false,
+        audioFor: (log) => slow = SlowAudioService(log: log),
+      );
+      // open() waited a second: the autoplay already started. Start over.
+      slow.finish();
+      await tester.pump();
+      await quickNext(tester);
+      bool pulsing() {
+        final box = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byType(PlayPromptButton),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        return (box.decoration as BoxDecoration).boxShadow!.length > 1;
+      }
+
+      await tester.pump(_autoplay ~/ 2);
+      expect(pulsing(), isFalse, reason: 'waiting');
+      await tester.pump(_autoplay);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(pulsing(), isTrue, reason: 'sounding');
+      slow.finish();
+      await tester.pump();
+    });
+
+    testWidgets('reading mode never autoplays', (tester) async {
+      final rig = await open(tester);
+      await tester.pump(_autoplay * 3);
+      expect(rig.log, isEmpty);
+      await answer(tester, right: true);
+      await tester.pump(_autoplay * 3);
+      expect(rig.log.where((e) => e.startsWith('play:')), isEmpty);
     });
   });
 
@@ -677,6 +883,8 @@ void main() {
       await openSheet(tester);
       await tester.tap(find.text('Aplicar'));
       await tester.pumpAndSettle();
+      expect(rig.log, ['stop-tones'], reason: 'autoplay waits');
+      await tester.pump(_autoplay);
       expect(rig.log.first, 'stop-tones');
       expect(rig.log[1], startsWith('play:'));
       expect(rig.log, hasLength(2));

@@ -17,6 +17,12 @@ abstract final class UiSoundConfig {
   /// about 0.3 s; this value is provisional and is tuned by ear.
   static const answerPronunciationDelay = Duration(milliseconds: 500);
 
+  /// Wait before the prompt of a new listening question plays by itself, so
+  /// the learner is looking at the question when the sound starts. Audio
+  /// pacing, not an animation: reduced motion does not shorten it. The replay
+  /// button plays at once.
+  static const listeningAutoplayDelay = Duration(milliseconds: 700);
+
   /// Players kept ready per sound; overlapping messages use more.
   static const maxPlayers = 2;
 
