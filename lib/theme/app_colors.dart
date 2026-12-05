@@ -31,6 +31,10 @@ abstract final class AppColors {
   static const hiragana = Color(0xFFFF8FB8);
   static const katakana = Color(0xFF7CC8FF);
 
+  /// Tiles and buttons of kana carrying tenten (゛) or maru (゜).
+  static const tenten = n3;
+  static const maru = practice;
+
   static const emptyCellBorder = Color(0xFFCFC8F0);
   static const dividerDash = Color(0xFFB9B0E6);
 }

@@ -16,7 +16,10 @@ class SyllableReading {
   /// What a Spanish speaker would guess by gluing the letters: `si`, `tu`...
   String get naive => '$consonant$vowel';
 
-  /// True when the real Hepburn reading differs from [naive]: shi, chi, tsu, fu.
+  /// True when the real Hepburn reading differs from [naive]: shi, chi, tsu, fu
+  /// and, with marks, zi → ji, di → ji, du → zu. It depends on what the learner
+  /// picked (consonant + vowel), not on the kana that comes out: じ reached as
+  /// `z` + `i` warns, while `j` never exists as a consonant button.
   bool get isIrregular => naive != kana.romaji;
 }
 

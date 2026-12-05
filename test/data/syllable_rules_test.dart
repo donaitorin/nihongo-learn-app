@@ -59,4 +59,33 @@ void main() {
     expect(kanaFor(Syllabary.katakana, 'shi')!.char, 'シ');
     expect(kanaFor(Syllabary.hiragana, 'si'), isNull);
   });
+
+  group('marked rows', () {
+    SyllableReading read(String c, String v) =>
+        readSyllable(Syllabary.hiragana, c, v)!;
+
+    test('the warning follows what was picked, not the resulting kana', () {
+      expect(read('z', 'i').isIrregular, isTrue);
+      expect(read('d', 'i').isIrregular, isTrue);
+      expect(read('d', 'u').isIrregular, isTrue);
+      expect(read('z', 'i').kana.char, 'じ');
+      expect(read('d', 'i').kana.char, 'ぢ');
+      expect(read('d', 'u').kana.char, 'づ');
+      expect(read('z', 'i').naive, 'zi');
+      expect(read('z', 'i').kana.romaji, 'ji');
+    });
+
+    test('no other marked combination is irregular', () {
+      const irregular = {'zi', 'di', 'du'};
+      for (final c in ['g', 'z', 'd', 'b', 'p']) {
+        for (final v in ['a', 'i', 'u', 'e', 'o']) {
+          expect(
+            read(c, v).isIrregular,
+            irregular.contains('$c$v'),
+            reason: '$c$v',
+          );
+        }
+      }
+    });
+  });
 }
