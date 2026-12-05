@@ -43,3 +43,11 @@ sounding; it runs before the next question (whose sound may autoplay) and on lea
 - Adding kana (yōon, for instance) only needs the data and pool; the rule keeps working.
 - Settings are not persisted yet (`TODO(settings)`).
 - The answer tones are CC BY: the app needs a credits screen (`TODO(credits)`, see `assets/audio/ui/SOURCES.md`).
+
+## Stage 2 addendum (screens)
+- `KanaPracticeScreen` calls `AnswerFeedback.stop()` at every point that leaves a question: Siguiente,
+  Ver resultado, Repasar errores, Otra ronda and Aplicar (all through `_startQuestion`, or directly for the
+  result), the replay button, the close button, and the system back button or iOS swipe. The last three go
+  through `PopScope`, which fires as the route *starts* to leave, before `dispose` (which waits for the
+  transition and would let the delayed pronunciation play during it).
+- In listening, a question's prompt autoplays only after that `stop()`.

@@ -31,7 +31,7 @@ Source of truth: `lib/theme/`. Never hardcode these in widgets.
 - Every card: solid 2px ink border. Featured cards add the hard shadow, offset (0, 5), no blur.
 - Radii: home Kana card 24, menu cards 26, level cards 20, boxes and buttons 14, route and summary
   cards 22, activity cards 20, chat bubbles 18 (tail corner 6), tiles 12, reply chip 22.
-- Shadows: `hardShadow` (0, 5), `hardShadowSmall` (0, 4) for activity cards, `ring` (3px, accent, no offset, no blur) for the tapped table cell, `hardShadowTiny` (0, 3) for
+- Shadows: `hardShadow` (0, 5), `hardShadowSmall` (0, 4) for activity cards, `ring` (3px, accent, no offset, no blur) for the tapped table cell, `hardShadowLarge` (0, 6) for the practice quiz's big cards, `ringWide` (4px accent) for the sounding option or button, `accentShadowSmall` (0, 4 accent) under "Confirmar", `hardShadowTiny` (0, 3) for
   the reply chip and word cards.
 
 - `AppDecorations.borderOverlay(radius)`: the ink border alone, used as `foregroundDecoration` on clipped
@@ -41,10 +41,16 @@ Source of truth: `lib/theme/`. Never hardcode these in widgets.
   below in a 44 px box); see the worklog of 2026-11-29 (audio and layout) for the real cause of the
   off-center chip.
 
+## Practice quiz tokens
+`AppRadii`: `practiceCard` 28 (prompt, result card, settings sheet top), `practiceFeedback` 26, `optionTile` 20,
+`bigButton` 18, `practiceTile` 16 (menu actions and glyph box, missed kana). Layout and behavior:
+[practice-quiz.md](practice-quiz.md).
+
 ## Shared widgets (`lib/widgets/`)
 `InkCard`, `InkButtonLabel` (`light` variant), `BackCircleButton`, `BottomNav`, `KanaCell`, `DashedBorderBox`,
-`DashedLine`, `RouteStepCard`, `RouteNode`, `LoadError`. Chat lesson widgets are in
-`lib/widgets/lesson/`, see [chat-lesson.md](chat-lesson.md).
+`DashedLine`, `MarkToggleButton` (the mark toggle of the tables and of the practice settings), `RouteStepCard`, `RouteNode`, `LoadError`. Chat lesson widgets are in
+`lib/widgets/lesson/`, see [chat-lesson.md](chat-lesson.md). The practice quiz widgets are in
+`lib/widgets/practice/`.
 
 ## Notes
 - Text sits on colored surfaces in ink. White text is used only on ink pills and buttons.
